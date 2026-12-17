@@ -4,12 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Dashboard | YummLog</title>
-    <link rel="stylesheet" href="https://cdn.datatables.net/3.1.8/css/dataTables.dataTables.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/3.1.8/css/dataTables.dataTables.min.css" />
 </head>
 <body>
     <h1>User Dashboard</h1>
     <!-- Logged in user name -->
     <h3>Welcome, {{ auth()->user()->name }}!</h3>
+    <form action="{{ route('logout') }}" method="post">
+        @csrf 
+        <button type="submit">Logout</button>
+    </form>
     <hr>
     <!-- Success message -->
     @if (session('success'))
@@ -18,10 +22,10 @@
 
     <!-- Add description form -->
     <h3>Add description</h3>
-    <form action="{{ route('posts.store') }}" method="post">
+    <form action="{{ route('posts.store') }}" method="post" id="addPostForm">
         @csrf 
         <div>
-            <textarea name="description" cols="50" rows="4" placeholder="Write your description here..." required>{{ old('description') }}</textarea>
+            <textarea name="description" cols="50" rows="4" placeholder="Write your description here..." maxlength="1000" required>{{ old('description') }}</textarea>
             @error('description')
                 <p style="color:red;">{{ $message }}</p>
             @enderror
@@ -46,7 +50,7 @@
         <tbody>
             @foreach ($posts as $post)
                 <tr>
-                    <td>{{ $post->id }}</td>
+                    <td>{{ $loop->iteration }}</td>
                     <td>{{ $post->description }}</td>
                     <td>{{ $post->created_at->format('d-m-Y h:i A') }}</td>
                     <td>
@@ -64,8 +68,25 @@
 
     <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-4.1.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.22.1/jquery.validate.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#addPostForm').validate({
+                rules: {
+                    description: {
+                        required: true,
+                        maxlength: 1000,
+                    },
+                    messages: {
+                        required: "Please enter your description.",
+                        maxlength: "Description cannot exceed 1000 characters."
+                    }
+                }
+            });
+        });
+    </script>
     <!-- Datatables Js and initilization -->
-    <script src="https://cdn.datatables.net/3.1.8/js/dataTables.js"></script>
+    <script src="https://cdn.datatables.net/3.1.8/js/dataTables.min.js"></script>
     <script>
         $(document).ready(function () {
             $('#postsTable').DataTable();

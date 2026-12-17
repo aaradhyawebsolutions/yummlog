@@ -4,11 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard | YummLog</title>
+    <link rel="stylesheet" href="https://cdn.datatables.net/3.1.8/css/dataTables.dataTables.min.css" />
 </head>
 <body>
 
     <h1>YummLog Admin Dashboard</h1>
     <h3>Welcome, {{ auth()->user()->name }}!</h3>
+    <form action="{{ route('logout') }}" method="post">
+        @csrf 
+        <button type="submit">Logout</button>
+    </form>
     <hr>
 
     <!-- Success Message -->
@@ -20,7 +25,7 @@
 
     <!-- User Management -->
     <h2>User Management</h2>
-    <table border="1" cellpadding="10" width="100%">
+    <table id="usersTable" border="1" cellpadding="10" width="100%">
         <thead>
             <tr>
                 <th>ID</th>
@@ -46,7 +51,14 @@
                         @endif
                     </td>
                     <td>
-                        -
+                        <form action="{{ route('admin.users.toggle', $user->id) }}" method="post">
+                            @csrf 
+                            @if ($user->is_active)
+                                <button type="submit" onclick="return confirm('Are you sure you want to deactivate this user?')">Deactivate</button>
+                            @else
+                                <button type="submit" onclick="return confirm('Are you sure you want to activate this user?')">Activate</button>
+                            @endif
+                        </form>
                     </td>
                 </tr>
             @empty
@@ -60,7 +72,7 @@
 
     <!-- Post Management -->
     <h2>Post Management</h2>
-    <table border="1" cellpadding="10" width="100%">
+    <table id="adminPostsTable" border="1" cellpadding="10" width="100%">
         <thead>
             <tr>
                 <th>ID</th>
@@ -86,7 +98,14 @@
                         @endif
                     </td>
                     <td>
-                        -
+                        <form action="{{ route('admin.posts.toggle', $post->id) }}" method="post">
+                            @csrf 
+                            @if ($post->is_published)
+                                <button type="submit" onclick="return confirm('Are you sure you want to unpublish this user?')">Unpublish</button>
+                            @else
+                                <button type="submit" onclick="return confirm('Are you sure you want to publish this user?')">Publish</button>
+                            @endif
+                        </form>
                     </td>
                 </tr>
             @empty
@@ -97,6 +116,17 @@
         </tbody>
     </table>
     <hr>
-    <p><a href="{{ route('admin.dashboard') }}">Admin Dashboard</a></p>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-4.1.0.min.js"></script>
+    <!-- Datatables Js and initilization -->
+    <script src="https://cdn.datatables.net/3.1.8/js/dataTables.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // User table
+            $('#usersTable').DataTable();
+            // Post table
+            $('#adminPostsTable').DataTable();
+        });
+    </script>
 </body>
 </html>
