@@ -1,46 +1,48 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Post | YummLog</title>
-</head>
-<body>
-    <h1>Edit Description</h1>
-    <form action="{{ route('posts.update', $post->id) }}" method="post" id="editPostForm">
-        @csrf 
-        @method('PUT')
-        <div>
-            <label for="description">Description</label>
-            <br>
-            <textarea name="description" id="description" cols="30" rows="4" maxlength="1000" required>{{ old('description', $post->description) }}</textarea>
-            @error('description')
-                <p style="color:red;">{{ $message }}</p>
-            @enderror
-        </div>
-        <br>
-        <button type="submit">Update</button>
-        <a href="{{ route('dashboard') }}">Cancel</a>
-    </form>
+@extends('layouts.user')
 
-    <!-- jQuery -->
-    <script src="https://code.jquery.com/jquery-4.1.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.22.1/jquery.validate.min.js"></script>
-    <script>
-        $(document).ready(function() {
-            $('#editPostForm').validate({
-                rules: {
-                    description: {
-                        required: true,
-                        maxlength: 1000,
-                    },
-                    messages: {
-                        required: "Please enter your description.",
-                        maxlength: "Description cannot exceed 1000 characters."
-                    }
+@section('title', 'Edit Post | YummLog')
+
+@section('page-title', 'Images')
+
+@section('content')
+    <div class="card-yl p-4">
+        <h4 class="mb-3">Edit</h4>
+        <form action="{{ route('posts.update', $post->id) }}" method="POST" id="editPostForm">
+            @csrf
+            @method('PUT')
+            <div class="mb-3">
+                <label for="description" class="form-label"><i class="bi bi-magic"></i> Update a feeling</label>
+                <textarea name="description" id="description" class="form-control" rows="5" maxlength="1000" required>{{ old('description', $post->description) }}</textarea>
+                @error('description')
+                    <p class="text-danger small mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+            <button type="submit" class="btn btn-yl"><i class="bi bi-check-circle"></i> Update</button>
+            <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+@endsection
+
+@push('scripts')
+<script>
+    $(document).ready(function () {
+        // Edit Post Form Validation
+        $('#editPostForm').validate({
+            rules: {
+                description: {
+                    required: true,
+                    maxlength: 1000
                 }
-            });
+            },
+            messages: {
+                description: {
+                    required: "Please enter your description.",
+                    maxlength: "Description cannot exceed 1000 characters."
+                }
+            },
+            errorElement: 'div',
+            errorClass: 'validation-error'
         });
-    </script>
-</body>
-</html>
+    });
+</script>
+@endpush
