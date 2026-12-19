@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 
 // Public page
 Route::get('/', function () {
-    $posts = Post::with('user')->latest()->get();
+    $posts = Post::with('user')->where('is_published', true)->latest()->get();
     return view('home', compact('posts'));
 });
 
@@ -24,6 +24,11 @@ Route::middleware(['auth', 'role:User'])->group(function () {
 
 // Admin Dashboard
 Route::get('/admin/dashboard', [AdminController::class, 'index'])->middleware(['auth', 'verified', 'role:Admin'])->name('admin.dashboard');
+
+Route::middleware(['auth', 'role:Admin'])->group(function () {
+    Route::post('/admin/users/{user}/toggle-status', [AdminController::class, 'toggleUserStatus'])->name('admin.users.toggle');
+    Route::post('/admin/posts/{post}/toggle-status', [AdminController::class, 'togglePostStatus'])->name('admin.posts.toggle');
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

@@ -1,102 +1,233 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard | YummLog</title>
-</head>
-<body>
+@extends('layouts.admin')
 
-    <h1>YummLog Admin Dashboard</h1>
-    <h3>Welcome, {{ auth()->user()->name }}!</h3>
-    <hr>
+@section('title', 'YummLog Admin')
 
-    <!-- Success Message -->
+@section('page-title', 'Dashboard')
+
+@push('styles')
+<style>
+    /* Dashboard summary cards */
+    .admin-stat-card {
+        text-align: center;
+        padding: 1.25rem;
+        height: 100%;
+    }
+    .admin-stat-card i {
+        font-size: 2rem;
+        color: var(--violet);
+    }
+    .admin-stat-card h2 {
+        margin: .5rem 0;
+    }
+    /* Users table: only bottom borders */
+    .admin-users-table > :not(caption) > * > * {
+        border: 0;
+        border-bottom: 1px solid #e9e3f2;
+        padding: .9rem .75rem;
+    }
+    .admin-users-table thead th {
+        font-weight: 600;
+        color: #475569;
+        white-space: nowrap;
+    }
+    /* Smaller admin action buttons */
+    .admin-action {
+        font-size: .78rem;
+        padding: .3rem .8rem;
+        border-radius: 999px;
+    }
+    /* Post cards */
+    .admin-post-card {
+        height: 100%;
+        padding: 1rem;
+        overflow-wrap: anywhere;
+    }
+    .admin-post-description {
+        min-height: 65px;
+        white-space: pre-wrap;
+        margin-bottom: 1rem;
+    }
+    .admin-post-meta {
+        font-size: .82rem;
+        color: #64748b;
+    }
+</style>
+@endpush
+
+@section('content')
+    {{-- Success Message --}}
     @if (session('success'))
-        <p style="color: green;">
+        <div class="alert alert-success alert-dismissible fade show">
             {{ session('success') }}
-        </p>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
     @endif
 
-    <!-- User Management -->
-    <h2>User Management</h2>
-    <table border="1" cellpadding="10" width="100%">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Registered At</th>
-                <th>Account Status</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse ($users as $user)
-                <tr>
-                    <td>{{ $user->id }}</td>
-                    <td>{{ $user->name }}</td>
-                    <td>{{ $user->email }}</td>
-                    <td>{{ $user->created_at->format('d-m-Y') }}</td>
-                    <td>
-                        @if ($user->is_active)
-                            Active
-                        @else
-                            Deactivated
-                        @endif
-                    </td>
-                    <td>
-                        -
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="6">No users found.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
-    <hr>
+    {{-- Dashboard Section --}}
+    <section id="dashboardSection">
+        <div class="row g-3">
+            <div class="col-6 col-lg-3">
+                <div class="card-yl admin-stat-card">
+                    <i class="bi bi-people"></i>
+                    <h2>{{ $users->count() }}</h2>
+                    <div>Users</div>
+                </div>
+            </div>
 
-    <!-- Post Management -->
-    <h2>Post Management</h2>
-    <table border="1" cellpadding="10" width="100%">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Author</th>
-                <th>Description</th>
-                <th>Posted At</th>
-                <th>Post Status</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
+            <div class="col-6 col-lg-3">
+                <div class="card-yl admin-stat-card">
+                    <i class="bi bi-images"></i>
+                    <h2>{{ $posts->count() }}</h2>
+                    <div>Posts</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="card-yl admin-stat-card">
+                    <i class="bi bi-flag"></i>
+                    <h2>0</h2>
+                    <div>Reports</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="card-yl admin-stat-card">
+                    <i class="bi bi-activity"></i>
+                    <h2>0</h2>
+                    <div>Activities</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Users Section --}}
+    <section id="usersSection" style="display: none;">
+        <div class="table-responsive panel p-3">
+            <table id="usersTable" class="table align-middle admin-users-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Joined At</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($users as $user)
+                        <tr>
+                            <td>{{ $user->name }}</td>
+                            <td>{{ $user->email }}</td>
+                            <td>{{ $user->created_at->format('d-m-Y') }}</td>
+                            <td>
+                                @if ($user->is_active)
+                                    <span class="badge rounded-pill bg-success-subtle text-success fw-normal">
+                                        Active
+                                    </span>
+                                @else
+                                    <span class="badge rounded-pill bg-danger-subtle text-danger fw-normal">
+                                        Inactive
+                                    </span>
+                                @endif
+                            </td>
+                            <td>
+                                <form action="{{ route('admin.users.toggle', $user->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to change this user status?')">
+                                    @csrf
+                                    @if ($user->is_active)
+                                        <button type="submit" class="btn btn-yl admin-action">Deactivate</button>
+                                    @else
+                                        <button type="submit" class="btn btn-outline-secondary admin-action">Activate</button>
+                                    @endif
+                                </form>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+
+    {{-- Posts/Images Section --}}
+    <section id="imagesSection" style="display: none;">
+        <div class="row g-3">
             @forelse ($posts as $post)
-                <tr>
-                    <td>{{ $post->id }}</td>
-                    <td>{{ $post->user->name }}</td>
-                    <td>{{ $post->description }}</td>
-                    <td>{{ $post->created_at->format('d-m-Y h:i A') }}</td>
-                    <td>
-                        @if ($post->is_published)
-                            Published
-                        @else
-                            Unpublished
-                        @endif
-                    </td>
-                    <td>
-                        -
-                    </td>
-                </tr>
+                <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                    <div class="card-yl admin-post-card">
+                        {{-- Author --}}
+                        <div class="mb-2"><strong>{{ $post->user->name }}</strong></div>
+
+                        {{-- Description --}}
+                        <p class="admin-post-description">{{ $post->description }}</p>
+
+                        {{-- Post Date --}}
+                        <div class="admin-post-meta mb-2"><i class="bi bi-calendar3"></i> {{ $post->created_at->format('d-m-Y') }}</div>
+
+                        {{-- Post Status --}}
+                        <div class="mb-3">
+                            @if ($post->is_published)
+                                <span class="badge rounded-pill bg-success-subtle text-success fw-normal">Published</span>
+                            @else
+                                <span class="badge rounded-pill bg-danger-subtle text-danger fw-normal">Unpublished</span>
+                            @endif
+                        </div>
+
+                        {{-- Publish / Unpublish --}}
+                        <form action="{{ route('admin.posts.toggle', $post->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to change this post status?')">
+                            @csrf
+                            @if ($post->is_published)
+                                <button type="submit" class="btn btn-yl admin-action">Unpublish</button>
+                            @else
+                                <button type="submit" class="btn btn-outline-secondary admin-action">Publish</button>
+                            @endif
+                        </form>
+                    </div>
+                </div>
             @empty
-                <tr>
-                    <td colspan="6">No posts found.</td>
-                </tr>
+                <div class="col-12">
+                    <div class="panel p-4 text-center">No posts available.</div>
+                </div>
             @endforelse
-        </tbody>
-    </table>
-    <hr>
-    <p><a href="{{ route('admin.dashboard') }}">Admin Dashboard</a></p>
-</body>
-</html>
+        </div>
+    </section>
+
+    {{-- Activities Section --}}
+    <section id="activitiesSection" style="display: none;">
+        <div class="panel p-4">
+            <h4>Activities</h4>
+            <p class="text-muted mb-0">Activity tracking will be implemented in a later step.</p>
+        </div>
+    </section>
+
+    {{-- Reported Section --}}
+    <section id="reportedSection" style="display: none;">
+        <div class="panel p-4">
+            <h4>Reported Posts</h4>
+            <p class="text-muted mb-0">Post reporting will be implemented in a later step.</p>
+        </div>
+    </section>
+@endsection
+
+@push('scripts')
+<script>
+    $(document).ready(function () {
+        // Initialize Users DataTable
+        $('#usersTable').DataTable();
+
+        // Sidebar section navigation
+        $('#menu a[data-sec]').on('click', function (e) {
+            e.preventDefault();
+            let section = $(this).data('sec');
+            $('section[id$="Section"]').hide();
+            $('#' + section + 'Section').show();
+            $('#menu a[data-sec]').removeClass('active');
+            $(this).addClass('active');
+            $('#title').text($(this).text().trim());
+            // Adjust DataTable when Users section becomes visible
+            if (section === 'users') {
+                $('#usersTable').DataTable().columns.adjust();
+            }
+        });
+    });
+</script>
+@endpush

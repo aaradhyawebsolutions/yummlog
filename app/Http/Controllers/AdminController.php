@@ -18,4 +18,22 @@ class AdminController extends Controller
 
         return view('admin.dashboard', compact('users', 'posts'));
     }
+
+    // Activate or Deactivate User
+    public function toggleUserStatus(User $user) {
+        // Only allow changing normal users status, not for admin.
+        if(!$user->hasRole('User')) {
+            abort(404);
+        }
+        $user->is_active = !$user->is_active;
+        $user->save();
+        return redirect()->route('admin.dashboard')->with('success', 'User status updated successfully');
+    }
+
+    // Publish or Unpublic post
+    public function togglePostStatus(Post $post) {
+        $post->is_published = !$post->is_published;
+        $post->save();
+        return redirect()->route('admin.dashboard')->with('success', 'Post status updated successfully');
+    }
 }
