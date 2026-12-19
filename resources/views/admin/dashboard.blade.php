@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | YummLog</title>
+</head>
+<body>
+
+    <h1>YummLog Admin Dashboard</h1>
+    <h3>Welcome, {{ auth()->user()->name }}!</h3>
+    <hr>
+
+    <!-- Success Message -->
+    @if (session('success'))
+        <p style="color: green;">
+            {{ session('success') }}
+        </p>
+    @endif
+
+    <!-- User Management -->
+    <h2>User Management</h2>
+    <table border="1" cellpadding="10" width="100%">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Registered At</th>
+                <th>Account Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($users as $user)
+                <tr>
+                    <td>{{ $user->id }}</td>
+                    <td>{{ $user->name }}</td>
+                    <td>{{ $user->email }}</td>
+                    <td>{{ $user->created_at->format('d-m-Y') }}</td>
+                    <td>
+                        @if ($user->is_active)
+                            Active
+                        @else
+                            Deactivated
+                        @endif
+                    </td>
+                    <td>
+                        -
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="6">No users found.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+    <hr>
+
+    <!-- Post Management -->
+    <h2>Post Management</h2>
+    <table border="1" cellpadding="10" width="100%">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Author</th>
+                <th>Description</th>
+                <th>Posted At</th>
+                <th>Post Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($posts as $post)
+                <tr>
+                    <td>{{ $post->id }}</td>
+                    <td>{{ $post->user->name }}</td>
+                    <td>{{ $post->description }}</td>
+                    <td>{{ $post->created_at->format('d-m-Y h:i A') }}</td>
+                    <td>
+                        @if ($post->is_published)
+                            Published
+                        @else
+                            Unpublished
+                        @endif
+                    </td>
+                    <td>
+                        -
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="6">No posts found.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+    <hr>
+    <p><a href="{{ route('admin.dashboard') }}">Admin Dashboard</a></p>
+</body>
+</html>
