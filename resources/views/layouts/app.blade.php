@@ -22,14 +22,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <script>
+    <!-- <script src="https://cdn.tailwindcss.com/3.4.17"></script> -->
+    <!-- <script>
         tailwind.config = {
             corePlugins: {
                 preflight: false
             }
         }
-    </script>
+    </script> -->
 
     <!-- Custom CSS -->
     <link href="{{ asset('css/style.css') }}" rel="stylesheet">
