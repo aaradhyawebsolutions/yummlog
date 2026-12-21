@@ -1,6 +1,6 @@
 <nav class="navbar navbar-expand-md">
     <div class="container">
-        <a class="navbar-brand brand" href="{{ url('/') }}"><img src="{{ asset('assets/images/logo.svg') }}" alt="YummLog logo">YummLog</a>
+        <a class="navbar-brand brand" href="{{ url('/') }}"><img src="{{ asset('assets/images/logo_4.png') }}" alt="YummLog logo">YummLog</a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nv" aria-controls="nv" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>

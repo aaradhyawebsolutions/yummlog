@@ -7,7 +7,7 @@
     <title>@yield('title', 'YummLog User Dashboard')</title>
     <meta name="robots" content="noindex,nofollow">
 
-    <link rel="icon" href="{{ asset('assets/images/logo.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('assets/images/logo_4.png') }}" type="image/svg+xml">
 
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
