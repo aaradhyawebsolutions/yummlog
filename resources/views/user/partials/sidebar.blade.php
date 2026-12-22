@@ -1,6 +1,6 @@
 <aside class="side">
     <div class="p-3 brand text-white">
-        <img src="{{ asset('assets/images/logo.svg') }}" alt="YummLog logo">User
+        <img src="{{ asset('assets/images/logo_4.png') }}" alt="YummLog logo">User
     </div>
 
     <nav id="menu">
