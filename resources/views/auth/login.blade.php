@@ -47,7 +47,7 @@
                     <p class="text-center small mt-3 mb-0">Not an admin? <a href="{{ route('login') }}">User Login</a></p>
                 @else
                     <p class="text-center small mt-3 mb-0">New here? <a href="{{ route('register') }}">Register</a></p>
-                    <p class="text-center small mt-2 mb-0">Are you an admin? <a href="{{ route('admin.login') }}">Admin Login</a></p>
+                    
                 @endif
 
                 <!-- Forgot Password -->
