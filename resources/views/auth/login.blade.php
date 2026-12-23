@@ -46,7 +46,7 @@
                 @if ($loginType === 'admin')
                     <p class="text-center small mt-3 mb-0">Not an admin? <a href="{{ route('login') }}">User Login</a></p>
                 @else
-                    <p class="text-center small mt-3 mb-0">New here? <a href="{{ route('register') }}">Register</a></p>
+                    <p class="text-center small mt-3 mb-0">New User? <a href="{{ route('register') }}">Register</a></p>
                     
                 @endif
 

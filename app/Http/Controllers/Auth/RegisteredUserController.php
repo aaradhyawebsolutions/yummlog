@@ -57,6 +57,7 @@ class RegisteredUserController extends Controller
 
         $user->assignRole('User');
 
+        // Send verification email
         event(new Registered($user));
 
         Auth::login($user);
