@@ -47,7 +47,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post('/generate-image', [
         ImageController::class, 'generate'
-    ])->middleware('throttle:5,1')
+    ])->middleware('throttle:5,60*24')
       ->name('image.generate');
 
 });
