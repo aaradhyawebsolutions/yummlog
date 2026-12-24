@@ -51,4 +51,9 @@ class User extends Authenticatable implements MustVerifyEmail
     public function posts(): HasMany {
         return $this->hasMany(Post::class);
     }
+
+    public function imageGenerations(): HasMany
+    {
+        return $this->hasMany(ImageGeneration::class);
+    }
 }

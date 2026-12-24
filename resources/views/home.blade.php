@@ -6,9 +6,14 @@
 
 @section('keywords', 'YummLog, feelings to image, AI image generator, social media wall, share emotions, mood art, Mumbai India')
 
+@php
+    use Illuminate\Support\Facades\Storage;
+@endphp
+
 @section('content')
 
 <!-- Hero Section -->
+@guest
 <header class="hero">
     <div class="container">
         <div class="row align-items-center g-4">
@@ -73,16 +78,20 @@
         </div>
     </div>
 </header>
+@endguest
 
 <!-- YummLog Wall -->
 <section class="container py-5" id="wall">
     <h2 class="text-center mb-4">The YummLog Wall</h2>
     <div class="row g-4">
-        @forelse ($posts as $post)
-            <div class="col-sm-6 col-lg-4" id="post-{{ $post->id }}">
+        @forelse ($images as $image)
+            <div class="col-sm-6 col-lg-4" id="post-{{ $image->id }}">
                 <article class="card-yl post">
-                    <!-- Post description and username -->
-                    <p class="px-3 pt-3 mb-0"><strong>{{ $post->user->name }}</strong> - {{ $post->description }}</p>
+                    <!-- Image -->
+                    <img src="{{ asset('storage/'.$image->image_path) }}" alt="YummLog image" style="height: 300px; object-fit:contain;">
+
+                    <!-- Image caption and username -->
+                    <p class="px-3 pt-3 mb-0"><strong>{{ $image->user->name }}</strong> - {{ $image->caption }}</p>
 
                     <!-- Like, Share and Report buttons -->
                     <div class="bar">
@@ -99,7 +108,7 @@
             <div class="col-12 text-center">
                 <div class="panel p-4">
                     <i class="bi bi-chat-heart fs-1 text-violet-500"></i>
-                    <h3 class="mt-3">No posts available yet.</h3>
+                    <h3 class="mt-3">No images available yet.</h3>
                     <p class="text-muted mb-0">Be the first to share your feelings!</p>
                 </div>
             </div>

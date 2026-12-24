@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class ImageGeneration extends Model
+{
+    protected $fillable = [
+        'started_at',
+        'completed_at',
+        'processing_time_ms',
+        'status',
+        'error_message',
+        'prompt',
+        'caption',
+        'cost_usd',
+        'size',
+        'quality',
+        'image_path',
+        'model',
+        'output_format',
+        'n',
+        'usage',
+        'image_path',
+        'user_id',
+        'is_public',
+    ];
+
+    protected $casts = [
+        'started_at' => 'datetime',
+        'completed_at' => 'datetime',
+        'cost_usd' => 'decimal:6',
+        'is_public' => 'boolean',
+        'usage' => 'array',
+        'n' => 'integer',
+    ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+    
+}
