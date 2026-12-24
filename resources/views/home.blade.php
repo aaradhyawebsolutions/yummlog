@@ -13,6 +13,7 @@
 @section('content')
 
 <!-- Hero Section -->
+@guest
 <header class="hero">
     <div class="container">
         <div class="row align-items-center g-4">
@@ -77,6 +78,7 @@
         </div>
     </div>
 </header>
+@endguest
 
 <!-- YummLog Wall -->
 <section class="container py-5" id="wall">

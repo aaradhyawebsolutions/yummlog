@@ -22,21 +22,24 @@ class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
         // Check whether User account is deactivated
-        if (Auth::user()->hasRole('User') && !Auth::user()->is_active) {
+        if ($user->hasRole('User') && !$user->is_active) {
             Auth::logout();
             return back()->withErrors([
                 'email' => 'Your account has been deactivated.',
             ])->onlyInput('email');
         }
-        if(!Auth::user()->hasRole('User')) {
+        if(!$user->hasRole('User')) {
             Auth::logout();
             throw ValidationException::withMessages([
                 'email' => 'These credentials are not valid for User Login.',
             ]);
         }
         $request->session()->regenerate();
-        return redirect()->route('dashboard');
+        return redirect()->to(route('dashboard') . '#images');
     }
 
     // Display Admin Login Page
@@ -49,7 +52,9 @@ class AuthenticatedSessionController extends Controller
     public function storeAdmin(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
-        if(!Auth::user()->hasRole('Admin')) {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        if (!$user->hasRole('Admin')) {
             Auth::logout();
             throw ValidationException::withMessages([
                 'email' => 'These credentials are not valid for Admin Login.',

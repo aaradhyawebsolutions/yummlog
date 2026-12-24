@@ -7,7 +7,7 @@ h2{font-size:clamp(1.5rem,3vw,2rem);font-weight:600}
 h3{font-size:1.15rem;font-weight:600}
 .brand{font-weight:700;color:var(--violet)!important;display:flex;align-items:center;gap:.5rem}
 .brand img{width:60px;animation:bounce 2.4s infinite}
-.navbar{background:rgba(255,255,255,.85);backdrop-filter:blur(8px);box-shadow:0 1px 12px rgba(139,92,246,.12)}
+.navbar{position:sticky;top:0;z-index:1020;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);box-shadow:0 1px 12px rgba(139,92,246,.12)}
 .btn-yl{background:linear-gradient(135deg,var(--pink),var(--violet));color:#fff;border:0;border-radius:999px;padding:.5rem 1.3rem;transition:.3s}
 .btn-yl:hover{color:#fff;transform:translateY(-2px) scale(1.04);box-shadow:0 8px 20px rgba(139,92,246,.35)}
 .hero{min-height:78vh;display:flex;align-items:center;background:url(../assets/images/hero.svg) center/cover fixed;/* parallax */}

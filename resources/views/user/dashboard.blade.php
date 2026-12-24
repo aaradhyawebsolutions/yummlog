@@ -53,7 +53,7 @@
     @endif
 
     {{-- Dashboard Section --}}
-    <section id="dashboardSection">
+    <section id="dashboard" data-dashboard-section>
         <h4 class="mb-3">Welcome, {{ auth()->user()->name }}!</h4>
         <div class="row g-3 mb-4">
             <div class="col-6 col-lg-3">
@@ -67,7 +67,7 @@
     </section>
 
     {{-- Images / Posts Section --}}
-    <section id="imagesSection" style="display: none;">
+    <section id="images" data-dashboard-section style="display: none;">
         {{-- Add Post Form --}}
         <div class="card-yl p-4">
             <h5 class="h5"><i class="bi bi-magic"></i> Create from a feeling</h5>
@@ -193,16 +193,22 @@
             errorClass: 'validation-error'
         });
 
+        function showDashboardSection(section) {
+            $('section[data-dashboard-section]').hide();
+            $('#' + section).show();
+            $('#menu a[data-sec]').removeClass('active');
+            $('#menu a[data-sec="' + section + '"]').addClass('active');
+            $('#title').text($('#menu a[data-sec="' + section + '"]').text().trim());
+        }
+
         // Sidebar Navigation
         $('#menu a[data-sec]').on('click', function (e) {
             e.preventDefault();
-            let section = $(this).data('sec');
-            $('section[id$="Section"]').hide();
-            $('#' + section + 'Section').show();
-            $('#menu a[data-sec]').removeClass('active');
-            $(this).addClass('active');
-            $('#title').text($(this).text().trim());
+            showDashboardSection($(this).data('sec'));
         });
+
+        const initialSection = window.location.hash.substring(1);
+        showDashboardSection(initialSection === 'images' ? 'images' : 'dashboard');
     });
 </script>
 
