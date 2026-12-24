@@ -20,7 +20,7 @@ return new class extends Migration
             $table->timestamp('completed_at')->nullable();
             $table->unsignedInteger('processing_time_ms')->nullable();
             $table->string('status')->default('pending');
-            $table->boolean('is_public')->default(false);
+            $table->boolean('is_public')->default(true);
             $table->string('error_message')->nullable();
             $table->string('prompt');
             $table->decimal('cost_usd', 10, 6)->nullable();
