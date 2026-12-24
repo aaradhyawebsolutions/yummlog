@@ -66,7 +66,7 @@
         </div>
 
         {{-- Add Post Form --}}
-        <div class="card-yl p-4">
+        <!-- <div class="card-yl p-4">
             <h5 class="h5"><i class="bi bi-magic"></i> Create from a feeling</h5>
             <form action="{{ route('posts.store') }}" method="POST" id="addPostForm">
                 @csrf
@@ -78,7 +78,51 @@
                 </div>
                 <button type="submit" class="btn btn-yl">Post to Wall</button>
             </form>
-        </div>
+        </div> -->
+        <h5 class="h5"><i class="bi bi-magic"></i> Create from a feeling</h5>
+        <form id="imageForm">
+                @csrf
+                <input type="hidden" name="size" value="1024x1024">
+                <input type="hidden" name="quality" value="low">
+                <div class="mb-3">
+
+                    <textarea
+                        name="prompt"
+                        class="form-control"
+                        rows="5"
+                        maxlength="100"
+                        placeholder="Describe your image..."
+                        required
+                    ></textarea>
+
+                </div>
+                <button type="submit" id="generateBtn" class="btn btn-yl w-100">Generate Image</button>
+
+            </form>
+
+            <div id="loading"
+                 class="text-center mt-4 d-none">
+
+                <div class="spinner-border text-primary"></div>
+
+                <p class="mt-2">
+                    Generating your image. Please wait...
+                </p>
+
+            </div>
+
+            <div id="errorMessage"
+                 class="alert alert-danger mt-3 d-none">
+            </div>
+
+            <div id="result"
+                 class="text-center mt-4 d-none">
+
+                <img id="generatedImage"
+                     alt="Generated AI image"
+                     class="img-fluid rounded shadow-sm">
+
+            </div>
     </section>
 
     {{-- Images / Posts Section --}}
@@ -158,6 +202,65 @@
             $('#title').text($(this).text().trim());
         });
     });
+</script>
+
+<script>
+
+const form = document.getElementById('imageForm');
+const button = document.getElementById('generateBtn');
+const loading = document.getElementById('loading');
+const result = document.getElementById('result');
+const errorBox = document.getElementById('errorMessage');
+
+form.addEventListener('submit', async function (event) {
+
+    event.preventDefault();
+
+    button.disabled = true;
+    loading.classList.remove('d-none');
+    result.classList.add('d-none');
+    errorBox.classList.add('d-none');
+
+    try {
+
+        const response = await fetch(
+            "{{ route('image.generate') }}",
+            {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json'
+                },
+                body: new FormData(form)
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || 'Image generation failed.'
+            );
+        }
+
+        document.getElementById('generatedImage').src =
+            data.data.url;
+
+        result.classList.remove('d-none');
+
+    } catch (error) {
+
+        errorBox.textContent = error.message;
+        errorBox.classList.remove('d-none');
+
+    } finally {
+
+        button.disabled = false;
+        loading.classList.add('d-none');
+
+    }
+
+});
+
 </script>
 
 @endpush
