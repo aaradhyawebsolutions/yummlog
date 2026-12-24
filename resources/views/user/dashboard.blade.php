@@ -83,7 +83,8 @@
             </form>
 
             <div id="loading" class="text-center mt-4 d-none">
-                <div class="spinner-border text-primary"></div>
+                <div class="spinner-border text-primary"></div>                
+                <img src="{{ asset('assets/images/animated_pink_purple_progress_bar.gif') }}" alt="Progress Bar" class="img-fluid rounded shadow-sm" style="width: 100%; max-width: 350px; height: 250px; object-fit:contain;">
                 <p class="mt-2">Generating your image. Please wait...</p>
             </div>
 
@@ -262,7 +263,7 @@ form.addEventListener('submit', async function (event) {
 
     } finally {
 
-        button.disabled = false;
+        // button.disabled = false;
         loading.classList.add('d-none');
 
     }
