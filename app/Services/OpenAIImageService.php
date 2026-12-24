@@ -13,7 +13,8 @@ class OpenAIImageService
     public function generate(
         string $prompt,
         string $size = '1024x1024',
-        string $quality = 'low'
+        string $quality = 'low',
+        string $caption = ''
     ): array {
 
         $response = Http::withToken(
@@ -62,6 +63,7 @@ class OpenAIImageService
 
         $imageGeneration = ImageGeneration::create([
             'prompt' => $prompt,
+            'caption' => $caption,
             'size' => $size,
             'quality' => $quality,
             'image_path' => $path,

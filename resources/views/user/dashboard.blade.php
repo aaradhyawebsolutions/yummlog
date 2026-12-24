@@ -59,16 +59,40 @@
             <div class="col-6 col-lg-3">
                 <div class="card-yl user-stat-card">
                     <i class="bi bi-images"></i>
-                    <h2 class="my-2">{{ $posts->count() }}</h2>
-                    <div>Total Posts</div>
+                    <h2 class="my-2">{{ $images->count() }}</h2>
+                    <div>Total Image Posts</div>
                 </div>
             </div>
         </div>
+    </section>
 
+    {{-- Images / Posts Section --}}
+    <section id="imagesSection" style="display: none;">
         {{-- Add Post Form --}}
-        <!-- <div class="card-yl p-4">
+        <div class="card-yl p-4">
             <h5 class="h5"><i class="bi bi-magic"></i> Create from a feeling</h5>
-            <form action="{{ route('posts.store') }}" method="POST" id="addPostForm">
+            <form id="imageForm">
+                @csrf
+                <input type="hidden" name="size" value="1024x1024">
+                <input type="hidden" name="quality" value="low">
+                <div class="mb-3">
+                    <textarea name="prompt" class="form-control mb-3" rows="5" maxlength="100" placeholder="Describe your image..." required></textarea>
+                    <input name="caption" type="text" class="form-control mb-3" maxlength="50" placeholder="Write a short caption for your image..." required>
+                </div>
+                <button type="submit" id="generateBtn" class="btn btn-yl w-100">Generate Image</button>
+            </form>
+
+            <div id="loading" class="text-center mt-4 d-none">
+                <div class="spinner-border text-primary"></div>
+                <p class="mt-2">Generating your image. Please wait...</p>
+            </div>
+
+            <div id="errorMessage" class="alert alert-danger mt-3 d-none"></div>
+                <div id="result" class="text-center mt-4 d-none">
+                <img id="generatedImage" alt="Generated AI image" class="img-fluid rounded shadow-sm" style="width: 100%; max-width: 350px; height: 250px; object-fit:contain;">
+            </div>
+
+            <!-- <form action="{{ route('posts.store') }}" method="POST" id="addPostForm">
                 @csrf
                 <div class="mb-3">
                     <textarea name="description" id="description" class="form-control" rows="3" maxlength="1000" placeholder="eg. calm like a sunrise over a sea" required>{{ old('description') }}</textarea>
@@ -77,92 +101,70 @@
                     @enderror
                 </div>
                 <button type="submit" class="btn btn-yl">Post to Wall</button>
-            </form>
-        </div> -->
-        <h5 class="h5"><i class="bi bi-magic"></i> Create from a feeling</h5>
-        <form id="imageForm">
-                @csrf
-                <input type="hidden" name="size" value="1024x1024">
-                <input type="hidden" name="quality" value="low">
-                <div class="mb-3">
+            </form> -->
+        </div>
 
-                    <textarea
-                        name="prompt"
-                        class="form-control"
-                        rows="5"
-                        maxlength="100"
-                        placeholder="Describe your image..."
-                        required
-                    ></textarea>
-
-                </div>
-                <button type="submit" id="generateBtn" class="btn btn-yl w-100">Generate Image</button>
-
-            </form>
-
-            <div id="loading"
-                 class="text-center mt-4 d-none">
-
-                <div class="spinner-border text-primary"></div>
-
-                <p class="mt-2">
-                    Generating your image. Please wait...
-                </p>
-
-            </div>
-
-            <div id="errorMessage"
-                 class="alert alert-danger mt-3 d-none">
-            </div>
-
-            <div id="result"
-                 class="text-center mt-4 d-none">
-
-                <img id="generatedImage"
-                     alt="Generated AI image"
-                     class="img-fluid rounded shadow-sm">
-
-            </div>
-    </section>
-
-    {{-- Images / Posts Section --}}
-    <section id="imagesSection" style="display: none;">
-        <div class="row g-3">
-            @forelse ($posts as $post)
+        {{-- User Posts/Images --}}
+        <div class="row g-3 mt-3">
+            @forelse ($posts->concat($images)->sortByDesc('created_at') as $item)
                 <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
                     <div class="card-yl user-post-card">
-                        {{-- Description --}}
-                        <p class="user-post-description mb-3">{{ $post->description }}</p>
+                        {{-- Image --}}
+                        @if ($item instanceof \App\Models\ImageGeneration)
+                            <img src="{{ asset('storage/'.$item->image_path) }}" alt="Generated Image" class="img-fluid rounded mb-3" style="width: 100%; height: 180px; object-fit:contain;">
+                            <p>{{ $item->caption }}</p>
+                        @else
+                            <p class="user-post-description">{{ $item->description }}</p>
+                        @endif
 
                         {{-- Post Date --}}
                         <div class="user-post-meta mb-3">
-                            <i class="bi bi-calendar3"></i> {{ $post->created_at->format('d-m-Y h:i A') }}
+                            <i class="bi bi-calendar3"></i> {{ $item->created_at->format('d-m-Y h:i A') }}
                         </div>
 
-                        {{-- Post Status --}}
+                        {{-- Post Status (Here is public is decided to be shown or hide by user while published unpublished is decided by admin.) --}}
                         <div class="mb-3">
-                            @if ($post->is_published)
+                        @if ($item instanceof \App\Models\ImageGeneration)
+                            @if ($item->is_public)
+                                <span class="badge rounded-pill bg-success-subtle text-success fw-normal">Post</span>
+                            @else
+                                <span class="badge rounded-pill bg-danger-subtle text-danger fw-normal">Unpost</span>
+                            @endif
+                        @else
+                            @if ($item->is_published)
                                 <span class="badge rounded-pill bg-success-subtle text-success fw-normal">Published</span>
                             @else
                                 <span class="badge rounded-pill bg-danger-subtle text-danger fw-normal">Unpublished</span>
                             @endif
+                        @endif
                         </div>
 
-                        {{-- Edit and Delete --}}
+                        {{-- Edit, Delete, and Unpost --}}
                         <div class="d-flex align-items-center gap-2">
-                            <a href="{{ route('posts.edit', $post->id) }}" class="btn btn-yl user-action"><i class="bi bi-pencil"></i> Edit</a>
-                            <form action="{{ route('posts.destroy', $post->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this post?')">
+                        @if ($item instanceof \App\Models\ImageGeneration)
+                            <form action="{{ route('images.toggle', $item->id) }}" method="POST">
+                                @csrf
+                                @if($item->is_public)
+                                    <button type="submit" class="btn btn-outline-secondary user-action"><i class="bi bi-eye-slash"></i> Unpost</button>
+                                @else
+                                    <button type="submit" class="btn btn-outline-secondary user-action"><i class="bi bi-eye"></i> Post</button>
+                                @endif
+                            </form>
+                        @else
+                            <a href="{{ route('posts.edit', $item->id) }}" class="btn btn-yl user-action"><i class="bi bi-pencil"></i> Edit</a>
+                            <form action="{{ route('posts.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this post?')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-outline-secondary user-action"><i class="bi bi-trash"></i> Delete</button>
                             </form>
+                        @endif
                         </div>
                     </div>
                 </div>
             @empty
                 <div class="col-12">
                     <div class="panel p-4 text-center">
-                        You haven't created any posts yet.
+                        You haven't created any images yet.
                     </div>
                 </div>
             @endforelse

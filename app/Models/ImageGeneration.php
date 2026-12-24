@@ -14,6 +14,7 @@ class ImageGeneration extends Model
         'status',
         'error_message',
         'prompt',
+        'caption',
         'cost_usd',
         'size',
         'quality',

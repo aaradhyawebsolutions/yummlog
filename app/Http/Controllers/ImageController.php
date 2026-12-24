@@ -23,6 +23,7 @@ class ImageController extends Controller
             'prompt' => 'required|string|min:10|max:100|regex:/^[a-zA-Z\s]+$/',
             'size' => 'required|in:1024x1024,1024x1536,1536x1024',
             'quality' => 'required|in:low,medium,high',
+            'caption' => 'required|string|max:50',
         ], [
             'prompt.regex' => 'The prompt cannot be more than 100 letters and may only contain letters and spaces.',
         ]);
@@ -34,6 +35,7 @@ class ImageController extends Controller
                 $prompt,
                 $validated['size'],
                 $validated['quality'],
+                $validated['caption'],
             );
 
             return response()->json([

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ImageGeneration;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -15,8 +16,9 @@ class AdminController extends Controller
         })->latest()->get();
 
         $posts = Post::with('user')->latest()->get();
+        $images = ImageGeneration::with('user')->latest()->get();
 
-        return view('admin.dashboard', compact('users', 'posts'));
+        return view('admin.dashboard', compact('users', 'posts', 'images'));
     }
 
     // Activate or Deactivate User

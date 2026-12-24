@@ -6,11 +6,12 @@ use App\Http\Controllers\ProfileController;
 use App\Models\Post;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ImageController;
+use App\Models\ImageGeneration;
 
 // Public page
 Route::get('/', function () {
-    $posts = Post::with('user')->where('is_published', true)->latest()->get();
-    return view('home', compact('posts'));
+    $images = ImageGeneration::with('user')->where('is_public', true)->latest()->get();
+    return view('home', compact('images'));
 });
 
 // User Dashboard
@@ -21,6 +22,7 @@ Route::middleware(['auth', 'role:User'])->group(function () {
     Route::get('/posts/{post}/edit', [PostController::class, 'edit'])->name('posts.edit');
     Route::put('/posts/{post}', [PostController::class, 'update'])->name('posts.update');
     Route::delete('/posts/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
+    Route::post('/images/{id}/toggle-status', [PostController::class, 'toggleImageStatus'])->name('images.toggle');
 });
 
 // Admin Dashboard

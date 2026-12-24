@@ -151,36 +151,50 @@
     {{-- Posts/Images Section --}}
     <section id="imagesSection" style="display: none;">
         <div class="row g-3">
-            @forelse ($posts as $post)
+            @forelse ($posts->concat($images)->sortByDesc('created_at') as $item)
                 <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
                     <div class="card-yl admin-post-card">
                         {{-- Author --}}
-                        <div class="mb-2"><strong>{{ $post->user->name }}</strong></div>
+                        <div class="mb-2"><strong>{{ $item->user->name }}</strong> - {{ $item->caption }}</div>
 
-                        {{-- Description --}}
-                        <p class="admin-post-description">{{ $post->description }}</p>
+                        {{-- Image --}}
+                        @if ($item instanceof \App\Models\ImageGeneration)
+                            <img src="{{ asset('storage/'.$item->image_path) }}" alt="Generated Image" class="img-fluid rounded mb-3" style="width: 100%; height: 180px; object-fit:contain;">
+                        @else
+                            <p class="admin-post-description">{{ $item->description }}</p>
+                        @endif
 
                         {{-- Post Date --}}
-                        <div class="admin-post-meta mb-2"><i class="bi bi-calendar3"></i> {{ $post->created_at->format('d-m-Y') }}</div>
+                        <div class="admin-post-meta mb-2"><i class="bi bi-calendar3"></i> {{ $item->created_at->format('d-m-Y') }}</div>
 
-                        {{-- Post Status --}}
+                        {{-- Post Status (Here is public is decided to be shown or hide by user while published unpublished is decided by admin.) --}}
                         <div class="mb-3">
-                            @if ($post->is_published)
+                        @if ($item instanceof \App\Models\ImageGeneration)
+                            @if ($item->is_public)
+                                <span class="badge rounded-pill bg-success-subtle text-success fw-normal">Posted by user</span>
+                            @else
+                                <span class="badge rounded-pill bg-danger-subtle text-danger fw-normal">Unposted by user</span>
+                            @endif
+                        @else
+                            @if ($item->is_published)
                                 <span class="badge rounded-pill bg-success-subtle text-success fw-normal">Published</span>
                             @else
                                 <span class="badge rounded-pill bg-danger-subtle text-danger fw-normal">Unpublished</span>
                             @endif
+                        @endif
                         </div>
 
                         {{-- Publish / Unpublish --}}
-                        <form action="{{ route('admin.posts.toggle', $post->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to change this post status?')">
+                        @unless ($item instanceof \App\Models\ImageGeneration)
+                        <form action="{{ route('admin.posts.toggle', $item->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to change this post status?')">
                             @csrf
-                            @if ($post->is_published)
+                            @if ($item->is_published)
                                 <button type="submit" class="btn btn-yl admin-action">Unpublish</button>
                             @else
                                 <button type="submit" class="btn btn-outline-secondary admin-action">Publish</button>
                             @endif
                         </form>
+                        @endunless
                     </div>
                 </div>
             @empty
