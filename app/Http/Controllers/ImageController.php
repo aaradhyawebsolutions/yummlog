@@ -20,7 +20,7 @@ class ImageController extends Controller
     ): JsonResponse {
 
         $validated = $request->validate([
-            'prompt' => 'required|string|min:10|max:100|regex:/^[\pL\s\-\'\.]+$/u',
+            'prompt' => 'required|string|min:10|max:100|regex:/^[\pL\s\-\'\.,;]+$/u',
             'size' => 'required|in:1024x1024,1024x1536,1536x1024',
             'quality' => 'required|in:low,medium,high',
             'caption' => 'required|string|max:50',
