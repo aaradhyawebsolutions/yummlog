@@ -77,14 +77,14 @@
                 <input type="hidden" name="quality" value="low">
                 <div class="mb-3">
                     <textarea name="prompt" class="form-control mb-3" rows="5" maxlength="100" placeholder="Describe your image..." required></textarea>
-                    <input name="caption" type="text" class="form-control mb-3" maxlength="50" placeholder="Write a short caption for your image..." required>
+                    <input name="caption" type="text" class="form-control mb-3" maxlength="50" placeholder="Write a short caption for your image...">
                 </div>
                 <button type="submit" id="generateBtn" class="btn btn-yl w-100">Generate Image</button>
             </form>
 
-            <div id="loading" class="text-center mt-4 d-none">
-                <div class="spinner-border text-primary"></div>                
-                <img src="{{ asset('assets/images/animated_pink_purple_progress_bar.gif') }}" alt="Progress Bar" class="img-fluid rounded shadow-sm" style="width: 100%; max-width: 350px; height: 250px; object-fit:contain;">
+            <div id="loading" class="text-center mt-4 d-none" style="background: #FDF9FD;">
+                             
+                <img src="{{ asset('assets/images/animated_pink_purple_progress_bar.gif') }}" alt="Progress Bar" style="height: 100px; object-fit:contain; border: none;">
                 <p class="mt-2">Generating your image. Please wait...</p>
             </div>
 
@@ -246,6 +246,7 @@ form.addEventListener('submit', async function (event) {
         const data = await response.json();
 
         if (!response.ok || !data.success) {
+            button.disabled = false;
             throw new Error(
                 data.message || 'Image generation failed.'
             );
