@@ -39,7 +39,7 @@ h3{font-size:1.15rem;font-weight:600}
 .side a:hover,.side a.active{background:rgba(255,255,255,.12);color:#fff}
 .adm-main{flex:1;min-width:0;padding:1rem 1.5rem}
 body.collapsed .side{margin-left:-240px}
-@media(max-width:991px){.side{position:fixed;z-index:1500;height:100%;margin-left:-240px}body.open .side{margin-left:0}body.collapsed .side{margin-left:-240px}}
+@media(max-width:991px){.side{position:relative;z-index:1500;min-height:100vh;margin-left:-240px}body.open:not(.collapsed) .side{margin-left:0}body.collapsed .side{margin-left:-240px}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes fadeOut{to{opacity:0;transform:translateX(30px)}}
 @keyframes slideIn{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:none}}

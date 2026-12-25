@@ -23,19 +23,20 @@ class ImageController extends Controller
             'prompt' => 'required|string|min:10|max:100|regex:/^[\pL\s\-\'\.,;]+$/u',
             'size' => 'required|in:1024x1024,1024x1536,1536x1024',
             'quality' => 'required|in:low,medium,high',
-            'caption' => 'required|string|max:50',
+            'caption' => 'nullable|string|max:50',
         ], [
-            'prompt.regex' => 'The prompt cannot be more than 100 letters and may only contain letters and spaces.',
+            'prompt.regex' => 'The prompt can only contain letters and spaces.',
+            'prompt.max' => 'The prompt cannot exceed 100 characters.',
+            'caption.max' => 'The caption cannot exceed 50 characters.',
         ]);
 
         try {
-            $prompt = "generate anime image for prompt: " . $validated['prompt'];
-
+            
             $image = $imageService->generate(
-                $prompt,
+                $validated['prompt'],
                 $validated['size'],
                 $validated['quality'],
-                $validated['caption'],
+                $validated['caption'] ?? '',
             );
 
             return response()->json([
