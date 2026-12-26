@@ -99,6 +99,7 @@ class OpenAIImageService
             'path' => $path,
             'url' => $disk->url($path),
             'usage' => $response->json('usage'),
+            'image_generation_id' => $imageGeneration->id,
         ];
     }
 }
