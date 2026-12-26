@@ -57,11 +57,13 @@
         <h4 class="mb-3">Welcome, {{ auth()->user()->name }}!</h4>
         <div class="row g-3 mb-4">
             <div class="col-6 col-lg-3">
+                <a href="#images" data-sec="images" class="text-decoration-none text-reset d-block">
                 <div class="card-yl user-stat-card">
                     <i class="bi bi-images"></i>
                     <h2 class="my-2">{{ $images->count() }}</h2>
                     <div>Total Image Posts</div>
                 </div>
+                </a>
             </div>
         </div>
     </section>
@@ -206,6 +208,11 @@
         $('#menu a[data-sec]').on('click', function (e) {
             e.preventDefault();
             showDashboardSection($(this).data('sec'));
+        });
+
+        // On click of total images card, navigate to images section
+        $('#dashboard .card-yl').on('click', function () {
+            showDashboardSection('images');
         });
 
         const initialSection = window.location.hash.substring(1);
