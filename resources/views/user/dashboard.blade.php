@@ -78,7 +78,7 @@
                 <input type="hidden" name="size" value="1024x1024">
                 <input type="hidden" name="quality" value="low">
                 <div class="mb-3">
-                    <textarea name="prompt" class="form-control mb-3" rows="5" maxlength="100" placeholder="Describe your image..." required></textarea>
+                    <textarea name="prompt" class="form-control mb-3" rows="5" maxlength="250" placeholder="Describe your feeling..." required></textarea>
                     <input name="caption" type="text" class="form-control mb-3" maxlength="50" placeholder="Write a short caption for your image...">
                 </div>
                 <button type="submit" id="generateBtn" class="btn btn-yl w-100">Generate Image</button>

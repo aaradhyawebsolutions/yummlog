@@ -19,17 +19,9 @@ class OpenAIImageService
 
         $prompt = <<<PROMPT
                 Generate an image based on the following description:
-
                 {$userPrompt}
-
                 Instructions:
-                - anime-style, not vulgar, no text from prompt unless forced, no watermark
-                - Ensure the image is appropriate for all audiences.
-                - Strictly follow the user's description.
-                - Preserve the requested gender, age and appearance.
-                - Do not introduce unnecessary human characters.
-                - When gender is unspecified, avoid gender bias.
-                - Maintain the requested artistic style.
+                - anime-style, no text from prompt unless forced
                 PROMPT;
 
         $response = Http::withToken(
