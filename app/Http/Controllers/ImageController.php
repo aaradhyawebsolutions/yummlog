@@ -20,13 +20,13 @@ class ImageController extends Controller
     ): JsonResponse {
 
         $validated = $request->validate([
-            'prompt' => 'required|string|min:10|max:100|regex:/^[\pL\pN\s\-\'\.,;]+$/u',
+            'prompt' => 'required|string|min:10|max:250|regex:/^[\pL\pN\s\-\'\.,;]+$/u',
             'size' => 'required|in:1024x1024,1024x1536,1536x1024',
             'quality' => 'required|in:low,medium,high',
             'caption' => 'nullable|string|max:50',
         ], [
             'prompt.regex' => 'The prompt can only contain letters and numbers.',
-            'prompt.max' => 'The prompt cannot exceed 100 characters.',
+            'prompt.max' => 'The prompt cannot exceed 250 characters.',
             'caption.max' => 'The caption cannot exceed 50 characters.',
         ]);
 
