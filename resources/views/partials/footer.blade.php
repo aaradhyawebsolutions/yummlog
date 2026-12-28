@@ -5,10 +5,10 @@
             <!-- About YummLog -->
             <div class="col-md-4">
                 <h3 class="text-white">YummLog</h3>
-                <p>Let people speak their mind. Turn feelings into images and share them.</p>
+                <p>Where mortals leave their feelings.</p>
                 <div class="social">
-                    <a href="https://www.instagram.com/yummlog" aria-label="Instagram" target="_blank" rel="noopener"><i class="bi bi-instagram"></i></a>
-                    <a href="https://www.facebook.com/yummlog" aria-label="Facebook" target="_blank" rel="noopener"><i class="bi bi-facebook"></i></a>
+                    <a href="https://www.instagram.com/yummlog_wall" aria-label="Instagram" target="_blank" rel="noopener"><i class="bi bi-instagram"></i></a>
+                    <a href="https://www.facebook.com/profile.php?id=61597726597681" aria-label="Facebook" target="_blank" rel="noopener"><i class="bi bi-facebook"></i></a>
                 </div>
             </div>
 
@@ -21,7 +21,7 @@
                     <li><a href="{{ route('register') }}">Register</a></li>
                     <li><a href="{{ route('login') }}">Login</a></li>
                     <li><a href="{{ route('terms') }}">Terms and Conditions</a></li>
-                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="{{ route('privacy') }}">Privacy Policy</a></li>
                 </ul>
             </div>
 

@@ -20,14 +20,14 @@
 
             <!-- Left Side Content -->
             <div class="col-lg-6 slide-in">
-                <h1>Let people <span class="hl">speak their mind</span>.</h1>
+                <h1>Where <span class="hl">mortals</span> leave their <span class="hl">feelings</span>.</h1>
                 <p class="mt-3 text-slate-600">Describe how you feel, watch it turn into an image, and post it on the <strong>YummLog</strong> wall.</p>
                 <ul class="list-unstyled mt-3">
                     <li><i class="bi bi-chat-heart text-pink-500"></i> Type a feeling</li>
                     <li><i class="bi bi-stars text-violet-500"></i> Generate unique art</li>
                     <li><i class="bi bi-share text-sky-500"></i> Share it with friends</li>
                 </ul>
-                <a href="#create" class="btn btn-yl">Start creating</a>
+                <a href="{{ route('login') }}" class="btn btn-yl">Start creating</a>
 
                 @guest
                     <a href="{{ route('register') }}" class="btn btn-outline-secondary rounded-pill">Join free</a>
@@ -70,8 +70,7 @@
                         <p class="text-muted small mt-2">Please login to share your feelings.</p>
                         <a href="{{ route('login') }}" class="btn btn-yl mt-2">Login to Generate</a>
                     @endauth
-
-                    <p class="text-muted small mt-3 mb-0">Image generation is not connected yet. You can currently share your feelings as text.</p>
+                    
                 </div>
             </div>
 
@@ -91,7 +90,7 @@
                     <img src="{{ asset('storage/'.$image->image_path) }}" alt="YummLog image" style="height: 300px; object-fit:contain;">
 
                     <!-- Image caption and username -->
-                    <p class="px-3 pt-3 mb-0"><strong>{{ $image->user->name }}</strong> - {{ $image->caption }}</p>
+                    <p class="px-3 pt-3 mb-0"><strong>{{ $image->user->name }}</strong> @if ($image->caption) - {{ $image->caption }} @endif</p>
 
                     <!-- Like, Share and Report buttons -->
                     <div class="bar">

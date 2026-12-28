@@ -15,6 +15,8 @@ Route::get('/', function () {
 });
 // Terms and condition
 Route::view('/terms-and-conditions', 'terms-and-conditions')->name('terms');
+// Privacy Policy
+Route::view('/privacy-policy', 'privacy-policy')->name('privacy');
 
 // User Dashboard
 Route::get('/dashboard', [PostController::class, 'index'])->middleware(['auth', 'verified', 'role:User'])->name('dashboard');
