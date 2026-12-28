@@ -20,6 +20,8 @@
                     <li><a href="{{ url('/#wall') }}">Wall</a></li>
                     <li><a href="{{ route('register') }}">Register</a></li>
                     <li><a href="{{ route('login') }}">Login</a></li>
+                    <li><a href="{{ route('terms') }}">Terms and Conditions</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
                 </ul>
             </div>
 
