@@ -13,6 +13,8 @@ Route::get('/', function () {
     $images = ImageGeneration::with('user')->where('is_public', true)->latest()->get();
     return view('home', compact('images'));
 });
+// Terms and condition
+Route::view('/terms-and-conditions', 'terms-and-conditions')->name('terms');
 
 // User Dashboard
 Route::get('/dashboard', [PostController::class, 'index'])->middleware(['auth', 'verified', 'role:User'])->name('dashboard');

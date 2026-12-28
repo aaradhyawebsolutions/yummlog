@@ -42,7 +42,11 @@ class RegisteredUserController extends Controller
                 'required',
                 'confirmed',
                 Password::defaults()
-            ]
+            ],
+            'display_name' => ['required', 'string', 'min:2', 'max:255', 'regex:/^[a-zA-Z\s]+$/'],
+            'date_of_birth' => ['required', 'date', 'before:today'],
+            'gender' => ['required', 'in:Male,Female,Other'],
+            'terms_accepted' => ['required', 'accepted'],
         ], [
             'name.regex' => 'Please enter a valid full name.',
             'email.lowercase' => 'Please enter a valid email address.',
@@ -53,6 +57,10 @@ class RegisteredUserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'display_name' => $request->display_name,
+            'date_of_birth' => $request->date_of_birth,
+            'gender' => $request->gender,
+            'terms_accepted' => 1,
         ]);
 
         $user->assignRole('User');
