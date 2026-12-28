@@ -41,5 +41,15 @@ class ImageGeneration extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function likes()
+    {
+        return $this->belongsToMany(
+            User::class,
+            'image_likes',
+            'image_generation_id',
+            'user_id'
+        )->withTimestamps();
+    }
     
 }
