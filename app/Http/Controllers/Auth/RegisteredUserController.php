@@ -42,17 +42,26 @@ class RegisteredUserController extends Controller
                 'required',
                 'confirmed',
                 Password::defaults()
-            ]
+            ],
+            'display_name' => ['required', 'string', 'min:2', 'max:255', 'regex:/^[a-zA-Z\s]+$/'],
+            'date_of_birth' => ['required', 'date', 'before_or_equal:-16 years'],
+            'gender' => ['required', 'in:Male,Female,Other'],
+            'terms_accepted' => ['required', 'accepted'],            
         ], [
             'name.regex' => 'Please enter a valid full name.',
             'email.lowercase' => 'Please enter a valid email address.',
             'password.confirmed' => 'The password confirmation does not match.',
+            'date_of_birth.before_or_equal' => 'You must be at least 16 years old to join yummlog.',
         ]);
 
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'display_name' => $request->display_name,
+            'date_of_birth' => $request->date_of_birth,
+            'gender' => $request->gender,
+            'terms_accepted' => 1,
         ]);
 
         $user->assignRole('User');
