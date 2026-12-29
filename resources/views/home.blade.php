@@ -10,6 +10,30 @@
     use Illuminate\Support\Facades\Storage;
 @endphp
 
+<style>
+    .home-profile-photo {
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 50% !important;
+        object-fit: cover !important;
+        display: block;
+        flex-shrink: 0;
+        border: 2px solid #8b5cf6;
+        transition: transform 0.3s ease;
+        position: relative;
+        z-index: 1;
+    }
+    .home-profile-photo:hover {
+        transform: scale(1.6);
+        z-index: 10;
+    }
+    .home-profile-icon {
+        font-size: 36px;
+        flex-shrink: 0;
+        color: #8b5cf6;
+    }
+</style>
+
 @section('content')
 
 <!-- Hero Section -->
@@ -89,8 +113,15 @@
                     <!-- Image -->
                     <img src="{{ asset('storage/'.$image->image_path) }}" alt="YummLog image" style="height: 300px; object-fit:contain;">
 
-                    <!-- Image caption and username -->
-                    <p class="px-3 pt-3 mb-0"><strong>{{ $image->user->name }}</strong> @if ($image->caption) - {{ $image->caption }} @endif</p>
+                    <!-- Profile photo, Image caption and username -->
+                    <div class="d-flex align-items-center gap-2 px-3 pt-3">
+                        @if ($image->user->profile_image)
+                            <img src="{{ asset('storage/'.$image->user->profile_image) }}" alt="Profile Photo" class="home-profile-photo">
+                        @else
+                            <i class="bi bi-person-circle home-profile-icon"></i>
+                        @endif
+                        <p class="mb-0"><strong>{{ $image->user->name }}</strong> @if ($image->caption) - {{ $image->caption }} @endif</p>
+                    </div>
 
                     <!-- Like, Share and Report buttons -->
                     <div class="bar">
