@@ -20,14 +20,14 @@
 
             <!-- Left Side Content -->
             <div class="col-lg-6 slide-in">
-                <h1>Let people <span class="hl">speak their mind</span>.</h1>
+                <h1>Where <span class="hl">mortals</span> leave their <span class="hl">feelings</span>.</h1>
                 <p class="mt-3 text-slate-600">Describe how you feel, watch it turn into an image, and post it on the <strong>YummLog</strong> wall.</p>
                 <ul class="list-unstyled mt-3">
                     <li><i class="bi bi-chat-heart text-pink-500"></i> Type a feeling</li>
                     <li><i class="bi bi-stars text-violet-500"></i> Generate unique art</li>
                     <li><i class="bi bi-share text-sky-500"></i> Share it with friends</li>
                 </ul>
-                <a href="#create" class="btn btn-yl">Start creating</a>
+                <a href="{{ route('login') }}" class="btn btn-yl">Start creating</a>
 
                 @guest
                     <a href="{{ route('register') }}" class="btn btn-outline-secondary rounded-pill">Join free</a>
@@ -70,8 +70,7 @@
                         <p class="text-muted small mt-2">Please login to share your feelings.</p>
                         <a href="{{ route('login') }}" class="btn btn-yl mt-2">Login to Generate</a>
                     @endauth
-
-                    <p class="text-muted small mt-3 mb-0">Image generation is not connected yet. You can currently share your feelings as text.</p>
+                    
                 </div>
             </div>
 
@@ -91,12 +90,24 @@
                     <img src="{{ asset('storage/'.$image->image_path) }}" alt="YummLog image" style="height: 300px; object-fit:contain;">
 
                     <!-- Image caption and username -->
-                    <p class="px-3 pt-3 mb-0"><strong>{{ $image->user->name }}</strong> - {{ $image->caption }}</p>
+                    <p class="px-3 pt-3 mb-0"><strong>{{ $image->user->name }}</strong> @if ($image->caption) - {{ $image->caption }} @endif</p>
 
                     <!-- Like, Share and Report buttons -->
                     <div class="bar">
                         <div>
-                            <button type="button" class="ibtn" aria-label="Like"><i class="bi bi-heart"></i></button>
+                            <button type="button" 
+                                class="ibtn like-button" 
+                                data-url="{{ route('images.like', $image) }}"
+                                data-liked="{{ $image->is_liked ? 1 : 0 }}"
+                                aria-label="Like"
+                                aria-pressed="{{ $image->is_liked ? 'true' : 'false' }}">
+
+                                <i class="like-icon bi {{ $image->is_liked ? 'bi-heart-fill text-danger' : 'bi-heart text-secondary' }}"></i>
+
+                                <span class="likes-count">
+                                    {{ $image->likes_count }}
+                                </span>
+                            </button>
                             <button type="button" class="ibtn" aria-label="Share"><i class="bi bi-share"></i></button>
                         </div>
 
@@ -124,5 +135,88 @@
         <div class="col-md-4"><div class="card-yl p-4 reveal fold show"><i class="bi bi-shield-check fs-1 text-sky-500"></i><h3>Stay safe</h3><p>Report content, admins <strong>review</strong> quickly.</p></div></div>
     </div>
 </section>
+
+<script>
+    document.addEventListener('click', async function (event) {
+
+        const button = event.target.closest('.like-button');
+
+        if (!button || button.disabled) return;
+
+        const url = button.dataset.url;
+        const liked = button.dataset.liked === '1';
+
+        const icon = button.querySelector('.like-icon');
+        const count = button.querySelector('.likes-count');
+
+        button.disabled = true;
+
+        try {
+
+            if (!$('meta[name="csrf-token"]').length) {
+
+                $('<meta>', {
+                    name: 'csrf-token',
+                    content: '{{ csrf_token() }}'
+                }).appendTo('head');
+
+            }
+
+            const response = await fetch(url, {
+
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector(
+                        'meta[name="csrf-token"]'
+                    ).content
+                },
+
+                body: JSON.stringify({
+                    liked: !liked
+                })
+
+            });
+
+            if (response.status === 401) {
+                window.location.href = '/login';
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error('Unable to update like');
+            }
+
+            const data = await response.json();
+
+            button.dataset.liked = data.is_liked ? '1' : '0';
+
+            button.setAttribute(
+                'aria-pressed',
+                String(data.is_liked)
+            );
+
+            count.textContent = data.likes_count;
+
+            icon.classList.toggle('bi-heart-fill', data.is_liked);
+            icon.classList.toggle('bi-heart', !data.is_liked);
+
+            icon.classList.toggle('text-danger', data.is_liked);
+            icon.classList.toggle('text-secondary', !data.is_liked);
+
+        } catch (error) {
+
+            console.error(error);
+
+        } finally {
+
+            button.disabled = false;
+
+        }
+
+    });
+</script>
 
 @endsection

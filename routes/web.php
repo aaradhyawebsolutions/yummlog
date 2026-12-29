@@ -1,19 +1,40 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ImageController;
 use App\Models\ImageGeneration;
+use App\Http\Controllers\ImageLikeController;
 
-// Public page shows images which posted by both admin and user if one of them unpost it the image will not be visible on home page.
+// Public page
+
 Route::get('/', function () {
-    $images = ImageGeneration::with('user')->where('is_public', true)->where('is_published', true)->latest()->get();
+    // $images = ImageGeneration::with('user')->where('is_public', true)->latest()->get();
+    
+    $userId = Auth::id();
+
+    $images = ImageGeneration::query()
+        ->where('is_public', true)
+        ->where('is_published', true)
+        ->withCount('likes')
+        ->withExists([
+            'likes as is_liked' => function ($query) use ($userId) {
+                $query->where('users.id', $userId);
+            }
+        ])
+        ->orderByDesc('id')
+        ->cursorPaginate(10);
+
     return view('home', compact('images'));
 });
+
 // Terms and condition
 Route::view('/terms-and-conditions', 'terms-and-conditions')->name('terms');
+// Privacy Policy
+Route::view('/privacy-policy', 'privacy-policy')->name('privacy');
 
 // User Dashboard
 Route::get('/dashboard', [PostController::class, 'index'])->middleware(['auth', 'verified', 'role:User'])->name('dashboard');
@@ -49,5 +70,11 @@ Route::middleware(['auth'])->group(function () {
       ->name('image.generate');
 
 });
+
+Route::post(
+    '/images/{image}/like',
+    [ImageLikeController::class, 'update']
+)->middleware(['auth', 'verified', 'throttle:60,1'])
+ ->name('images.like');
 
 require __DIR__.'/auth.php';

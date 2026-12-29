@@ -61,4 +61,15 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(ImageGeneration::class);
     }
+
+    public function likedImages()
+    {
+        return $this->belongsToMany(
+            ImageGeneration::class,
+            'image_likes',
+            'user_id',
+            'image_generation_id'
+        )->withTimestamps();
+    }
+
 }
