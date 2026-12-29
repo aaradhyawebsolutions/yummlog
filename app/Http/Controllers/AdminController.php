@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\ImageGeneration;
-use App\Models\Post;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -15,10 +14,9 @@ class AdminController extends Controller
             $query->where('name','User');
         })->latest()->get();
 
-        $posts = Post::with('user')->latest()->get();
         $images = ImageGeneration::with('user')->latest()->get();
 
-        return view('admin.dashboard', compact('users', 'posts', 'images'));
+        return view('admin.dashboard', compact('users', 'images'));
     }
 
     // Activate or Deactivate User
@@ -32,10 +30,14 @@ class AdminController extends Controller
         return redirect()->route('admin.dashboard')->with('success', 'User status updated successfully');
     }
 
-    // Publish or Unpublic post
-    public function togglePostStatus(Post $post) {
-        $post->is_published = !$post->is_published;
-        $post->save();
-        return redirect()->route('admin.dashboard')->with('success', 'Post status updated successfully');
+    // Admin Publish or Unpublic images posted by user
+    public function toggleImageStatus(ImageGeneration $image) {
+        $image->is_published = !$image->is_published;
+        $image->save();
+        return response()->json([
+            'success' => true,
+            'is_published' => $image->is_published,
+            'message' => 'Image status updated successfully.',
+        ]);
     }
 }

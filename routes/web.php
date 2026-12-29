@@ -4,7 +4,6 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
-use App\Models\Post;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ImageController;
 use App\Models\ImageGeneration;
@@ -18,6 +17,8 @@ Route::get('/', function () {
     $userId = Auth::id();
 
     $images = ImageGeneration::query()
+        ->where('is_public', true)
+        ->where('is_published', true)
         ->withCount('likes')
         ->withExists([
             'likes as is_liked' => function ($query) use ($userId) {
@@ -39,10 +40,6 @@ Route::view('/privacy-policy', 'privacy-policy')->name('privacy');
 Route::get('/dashboard', [PostController::class, 'index'])->middleware(['auth', 'verified', 'role:User'])->name('dashboard');
 
 Route::middleware(['auth', 'role:User'])->group(function () {
-    Route::post('/posts', [PostController::class, 'store'])->name('posts.store');
-    Route::get('/posts/{post}/edit', [PostController::class, 'edit'])->name('posts.edit');
-    Route::put('/posts/{post}', [PostController::class, 'update'])->name('posts.update');
-    Route::delete('/posts/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
     Route::post('/images/{id}/toggle-status', [PostController::class, 'toggleImageStatus'])->name('images.toggle');
 });
 
@@ -51,7 +48,7 @@ Route::get('/admin/dashboard', [AdminController::class, 'index'])->middleware(['
 
 Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::post('/admin/users/{user}/toggle-status', [AdminController::class, 'toggleUserStatus'])->name('admin.users.toggle');
-    Route::post('/admin/posts/{post}/toggle-status', [AdminController::class, 'togglePostStatus'])->name('admin.posts.toggle');
+    Route::post('/admin/images/{image}/toggle-status', [AdminController::class, 'toggleImageStatus'])->name('admin.images.toggle');
 });
 
 Route::middleware('auth')->group(function () {
