@@ -26,6 +26,7 @@ class ImageGeneration extends Model
         'image_path',
         'user_id',
         'is_public',
+        'is_published',
     ];
 
     protected $casts = [
@@ -33,6 +34,7 @@ class ImageGeneration extends Model
         'completed_at' => 'datetime',
         'cost_usd' => 'decimal:6',
         'is_public' => 'boolean',
+        'is_published' => 'boolean',
         'usage' => 'array',
         'n' => 'integer',
     ];

@@ -80,6 +80,7 @@ class OpenAIImageService
             'usage' => $response->json('usage'),
             'user_id' => \Illuminate\Support\Facades\Auth::id(),
             'is_public' => false,
+            'is_published' => true,
         ]);
 
         if (!$saved) {

@@ -77,8 +77,8 @@
             <div class="col-6 col-lg-3">
                 <div class="card-yl admin-stat-card">
                     <i class="bi bi-images"></i>
-                    <h2>{{ $posts->count() }}</h2>
-                    <div>Posts</div>
+                    <h2>{{ $images->count() }}</h2>
+                    <div>Generated Images</div>
                 </div>
             </div>
 
@@ -148,58 +148,40 @@
     </section>
 
 
-    {{-- Posts/Images Section --}}
+    {{-- Images Section --}}
     <section id="imagesSection" style="display: none;">
         <div class="row g-3">
-            @forelse ($posts->concat($images)->sortByDesc('created_at') as $item)
+            @forelse ($images as $image)
                 <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
-                    <div class="card-yl admin-post-card">
+                    <div class="card-yl admin-post-card" id="admin-image-{{ $image->id }}">
                         {{-- Author --}}
-                        <div class="mb-2"><strong>{{ $item->user->name }}</strong> - {{ $item->caption }}</div>
+                        <div class="mb-2"><strong>{{ $image->user->name }}</strong> - {{ $image->caption }}</div>
 
                         {{-- Image --}}
-                        @if ($item instanceof \App\Models\ImageGeneration)
-                            <img src="{{ asset('storage/'.$item->image_path) }}" alt="Generated Image" class="img-fluid rounded mb-3" style="width: 100%; height: 180px; object-fit:contain;">
-                        @else
-                            <p class="admin-post-description">{{ $item->description }}</p>
-                        @endif
+                        <img src="{{ asset('storage/'.$image->image_path) }}" alt="Generated Image" class="img-fluid rounded mb-3" style="width: 100%; height: 180px; object-fit:contain;">
 
                         {{-- Post Date --}}
-                        <div class="admin-post-meta mb-2"><i class="bi bi-calendar3"></i> {{ $item->created_at->format('d-m-Y') }}</div>
+                        <div class="admin-post-meta mb-2"><i class="bi bi-calendar3"></i> {{ $image->created_at->format('d-m-Y') }}</div>
 
-                        {{-- Post Status (Here is public is decided to be shown or hide by user while published unpublished is decided by admin.) --}}
+                        {{-- Image posted status --}}
                         <div class="mb-3">
-                        @if ($item instanceof \App\Models\ImageGeneration)
-                            @if ($item->is_public)
-                                <span class="badge rounded-pill bg-success-subtle text-success fw-normal">Posted by user</span>
-                            @else
-                                <span class="badge rounded-pill bg-danger-subtle text-danger fw-normal">Unposted by user</span>
-                            @endif
-                        @else
-                            @if ($item->is_published)
-                                <span class="badge rounded-pill bg-success-subtle text-success fw-normal">Published</span>
-                            @else
-                                <span class="badge rounded-pill bg-danger-subtle text-danger fw-normal">Unpublished</span>
-                            @endif
-                        @endif
+                            <span id="admin-user-status-{{ $image->id }}" class="badge rounded-pill {{ $image->is_public ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }} fw-normal">
+                                {{ $image->is_public ? 'Posted by user' : 'Not Posted by user' }}
+                            </span>
+                            <span id="admin-publish-status-{{ $image->id }}" class="badge rounded-pill {{ $image->is_published ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }} fw-normal">
+                                {{ $image->is_published ? 'Published' : 'Unpublished' }}
+                            </span>
                         </div>
 
                         {{-- Publish / Unpublish --}}
-                        @unless ($item instanceof \App\Models\ImageGeneration)
-                        <form action="{{ route('admin.posts.toggle', $item->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to change this post status?')">
-                            @csrf
-                            @if ($item->is_published)
-                                <button type="submit" class="btn btn-yl admin-action">Unpublish</button>
-                            @else
-                                <button type="submit" class="btn btn-outline-secondary admin-action">Publish</button>
-                            @endif
-                        </form>
-                        @endunless
+                        <button type="button" class="btn btn-yl admin-action toggle-admin-image" data-url="{{ route('admin.images.toggle', $image->id) }}" data-token="{{ csrf_token() }}" data-image-id="{{ $image->id }}">
+                            {{ $image->is_published ? 'Unpublish':'Publish' }}
+                        </button>
                     </div>
                 </div>
             @empty
                 <div class="col-12">
-                    <div class="panel p-4 text-center">No posts available.</div>
+                    <div class="panel p-4 text-center">No images available.</div>
                 </div>
             @endforelse
         </div>
@@ -240,6 +222,35 @@
             // Adjust DataTable when Users section becomes visible
             if (section === 'users') {
                 $('#usersTable').DataTable().columns.adjust();
+            }
+        });
+    });
+</script>
+<script>
+    document.querySelectorAll('.toggle-admin-image').forEach(function (button) {
+        button.addEventListener('click', async function () {
+            button.disabled = true;
+            try {
+                const response = await fetch(button.dataset.url, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': button.dataset.token
+                    }
+                });
+                const data = await response.json();
+                if (!response.ok || !data.success) {
+                    throw new Error(data.message || 'Unable to update image status.');
+                }
+                const imageId = button.dataset.imageId;
+                button.textContent = data.is_published ? 'Unpublish' : 'Publish';
+                const status = document.getElementById('admin-publish-status-' + imageId);
+                status.textContent = data.is_published ? 'Published' : 'Unpublished';
+                status.className = data.is_published ? 'badge rounded-pill bg-success-subtle text-success fw-normal' : 'badge rounded-pill bg-danger-subtle text-danger fw-normal';
+            } catch (error) {
+                alert(error.message);
+            } finally {
+                button.disabled = false;
             }
         });
     });
