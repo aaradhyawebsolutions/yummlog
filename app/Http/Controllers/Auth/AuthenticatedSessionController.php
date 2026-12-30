@@ -39,7 +39,8 @@ class AuthenticatedSessionController extends Controller
             ]);
         }
         $request->session()->regenerate();
-        return redirect()->to(route('dashboard') . '#images');
+        // return redirect()->to(route('dashboard') . '#images');
+        return redirect()->to(route('dashboard.images'));
     }
 
     // Display Admin Login Page
