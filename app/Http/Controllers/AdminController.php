@@ -10,13 +10,28 @@ class AdminController extends Controller
 {
     // Display admin dashboard
     public function index() {
+        $totalUsers = User::whereHas('roles', function ($query) {
+            $query->where('name','User');
+        })->count();
+
+        $totalImages = ImageGeneration::count();
+
+        return view('admin.dashboard', compact('totalUsers', 'totalImages'));
+    }
+
+    // Display Users
+    public function users() {
         $users = User::where('id', '!=', auth()->id())->whereHas('roles', function ($query) {
             $query->where('name','User');
         })->latest()->get();
 
-        $images = ImageGeneration::with('user')->latest()->get();
+        return view('admin.users', compact('users'));
+    }
 
-        return view('admin.dashboard', compact('users', 'images'));
+    // Display Images
+    public function images() {
+        $images = ImageGeneration::with('user')->latest()->get();
+        return view('admin.images', compact('images'));
     }
 
     // Activate or Deactivate User
@@ -27,7 +42,7 @@ class AdminController extends Controller
         }
         $user->is_active = !$user->is_active;
         $user->save();
-        return redirect()->route('admin.dashboard')->with('success', 'User status updated successfully');
+        return redirect()->route('admin.users')->with('success', 'User status updated successfully');
     }
 
     // Admin Publish or Unpublic images posted by user
