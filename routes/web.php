@@ -38,14 +38,27 @@ Route::view('/terms-and-conditions', 'terms-and-conditions')->name('terms');
 Route::view('/privacy-policy', 'privacy-policy')->name('privacy');
 
 // User Dashboard
-Route::get('/dashboard', [PostController::class, 'index'])->middleware(['auth', 'verified', 'role:User'])->name('dashboard');
+Route::middleware(['auth', 'verified', 'role:User'])->group(function () {
+    Route::get('/dashboard', [PostController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/images', [PostController::class, 'images'])->name('dashboard.images');
+});
 
 Route::middleware(['auth', 'role:User'])->group(function () {
     Route::post('/images/{id}/toggle-status', [PostController::class, 'toggleImageStatus'])->name('images.toggle');
 });
 
 // Admin Dashboard
-Route::get('/admin/dashboard', [AdminController::class, 'index'])->middleware(['auth', 'verified', 'role:Admin'])->name('admin.dashboard');
+Route::middleware(['auth', 'verified', 'role:Admin'])->group(function () {
+    Route::get('/admin/dashboard', [AdminController::class, 'index'])->name('admin.dashboard');
+    Route::get('/admin/users', [AdminController::class, 'users'])->name('admin.users');
+    Route::get('/admin/images', [AdminController::class, 'images'])->name('admin.images');
+    Route::get('/admin/activities', function() {
+        return view('admin.activities');
+    })->name('admin.activities');
+    Route::get('/admin/reported', function() {
+        return view('admin.reported');
+    })->name('admin.reported');
+});
 
 Route::middleware(['auth', 'role:Admin'])->group(function () {
     Route::post('/admin/users/{user}/toggle-status', [AdminController::class, 'toggleUserStatus'])->name('admin.users.toggle');

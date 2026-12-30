@@ -8,10 +8,16 @@ use Illuminate\Http\Request;
 // The controller is named as Post because it was previosly storing post description but now since we generate images its used for image shown to user dashboard.
 class PostController extends Controller
 {
-    // Display generated images to logged in user
+    // Display user dashboard static content
     public function index() {
+        $totalImages = ImageGeneration::where('user_id', auth()->id())->count();
+        return view('user.dashboard', compact('totalImages'));
+    }
+
+    // Display user generated images on image page
+    public function images() {
         $images = ImageGeneration::where('user_id', auth()->id())->latest()->get();
-        return view('user.dashboard', compact('images'));
+        return view('user.images', compact('images'));
     }
 
     // User Post or Unpost images to public home page
