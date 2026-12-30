@@ -93,75 +93,41 @@
             <div id="errorMessage" class="alert alert-danger mt-3 d-none"></div>
                 <div id="result" class="text-center mt-4 d-none">
                 <img id="generatedImage" alt="Generated AI image" class="img-fluid rounded shadow-sm" style="width: 100%; max-width: 350px; height: 250px; object-fit:contain;">
-            </div>
-
-            <!-- <form action="{{ route('posts.store') }}" method="POST" id="addPostForm">
-                @csrf
-                <div class="mb-3">
-                    <textarea name="description" id="description" class="form-control" rows="3" maxlength="1000" placeholder="eg. calm like a sunrise over a sea" required>{{ old('description') }}</textarea>
-                    @error('description')
-                        <p class="text-danger small mt-1">{{ $message }}</p>
-                    @enderror
+                <div class="mt-3">
+                    <button type="button" id="postGeneratedImage" class="btn btn-yl" data-token="{{ csrf_token() }}">Post Image</button>
+                    <span id="generatedImageStatus" class="badge bg-warning-subtle text-warning ms-2">Not Posted</span>
                 </div>
-                <button type="submit" class="btn btn-yl">Post to Wall</button>
-            </form> -->
+            </div>
         </div>
 
-        {{-- User Posts/Images --}}
+        {{-- User Generated Images --}}
         <div class="row g-3 mt-3">
-            @forelse ($posts->concat($images)->sortByDesc('created_at') as $item)
+            @forelse ($images as $item)
                 <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
                     <div class="card-yl user-post-card">
                         {{-- Image --}}
-                        @if ($item instanceof \App\Models\ImageGeneration)
-                            <img src="{{ asset('storage/'.$item->image_path) }}" alt="Generated Image" class="img-fluid rounded mb-3" style="width: 100%; height: 180px; object-fit:contain;">
-                            <p>{{ $item->caption }}</p>
-                        @else
-                            <p class="user-post-description">{{ $item->description }}</p>
-                        @endif
+                        <img src="{{ asset('storage/'.$item->image_path) }}" alt="Generated Image" class="img-fluid rounded mb-3" style="width: 100%; height: 180px; object-fit:contain;">
+                        <p>{{ $item->caption }}</p>
 
-                        {{-- Post Date --}}
+                        {{-- Created_at Date --}}
                         <div class="user-post-meta mb-3">
                             <i class="bi bi-calendar3"></i> {{ $item->created_at->format('d-m-Y h:i A') }}
                         </div>
 
-                        {{-- Post Status (Here is public is decided to be shown or hide by user while published unpublished is decided by admin.) --}}
+                        {{-- Image posted status --}}
                         <div class="mb-3">
-                        @if ($item instanceof \App\Models\ImageGeneration)
-                            @if ($item->is_public)
-                                <span class="badge rounded-pill bg-success-subtle text-success fw-normal">Post</span>
-                            @else
-                                <span class="badge rounded-pill bg-danger-subtle text-danger fw-normal">Unpost</span>
-                            @endif
-                        @else
-                            @if ($item->is_published)
-                                <span class="badge rounded-pill bg-success-subtle text-success fw-normal">Published</span>
-                            @else
-                                <span class="badge rounded-pill bg-danger-subtle text-danger fw-normal">Unpublished</span>
-                            @endif
-                        @endif
+                            <span id="user-status-{{ $item->id }}" class="badge rounded-pill {{ $item->is_public ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }} fw-normal">
+                                {{ $item->is_public ? 'Posted' : 'Not Posted' }}
+                            </span>
+                            <span class="badge rounded-pill {{ $item->is_published ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }} fw-normal">
+                                {{ $item->is_published ? 'Approved' : 'Not approved by admin' }}
+                            </span>
                         </div>
 
-                        {{-- Edit, Delete, and Unpost --}}
-                        <div class="d-flex align-items-center gap-2">
-                        @if ($item instanceof \App\Models\ImageGeneration)
-                            <form action="{{ route('images.toggle', $item->id) }}" method="POST">
-                                @csrf
-                                @if($item->is_public)
-                                    <button type="submit" class="btn btn-outline-secondary user-action"><i class="bi bi-eye-slash"></i> Unpost</button>
-                                @else
-                                    <button type="submit" class="btn btn-outline-secondary user-action"><i class="bi bi-eye"></i> Post</button>
-                                @endif
-                            </form>
-                        @else
-                            <a href="{{ route('posts.edit', $item->id) }}" class="btn btn-yl user-action"><i class="bi bi-pencil"></i> Edit</a>
-                            <form action="{{ route('posts.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this post?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-outline-secondary user-action"><i class="bi bi-trash"></i> Delete</button>
-                            </form>
-                        @endif
-                        </div>
+                        {{-- Post and Unpost button --}}
+                        <button type="button" class="btn btn-outline-secondary user-action toggle-image-status" data-url="{{ route('images.toggle', $item->id) }}" data-token="{{ csrf_token() }}" data-image-id="{{ $item->id }}">
+                            {{ $item->is_public ? 'Unpost':'Post' }}
+                        </button>
                     </div>
                 </div>
             @empty
@@ -261,6 +227,12 @@ form.addEventListener('submit', async function (event) {
 
         document.getElementById('generatedImage').src =
             data.data.url;
+        
+        const postButton = document.getElementById('postGeneratedImage');
+        postButton.dataset.imageId = data.data.image_generation_id;
+        postButton.dataset.url = "{{ url('/images') }}/" + data.data.image_generation_id + "/toggle-status";
+        postButton.textContent = 'Post Image';
+        document.getElementById('generatedImageStatus').textContent = 'Not Posted';
 
         result.classList.remove('d-none');
 
@@ -278,6 +250,52 @@ form.addEventListener('submit', async function (event) {
 
 });
 
+async function toggleUserImage(button) {
+    button.disabled = true;
+    try {
+        const response = await fetch(button.dataset.url, {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': button.dataset.token
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || 'Unable to update image status.');
+        }
+
+        const imageId = button.dataset.imageId;
+        const status = document.getElementById('user-status-' + imageId);
+
+        button.textContent = data.is_public ? 'Unpost' : 'Post';
+
+        if (status) {
+            status.textContent = data.is_public ? 'Posted' : 'Not Posted';
+            status.className = data.is_public ? 'badge rounded-pill bg-success-subtle text-success fw-normal' : 'badge rounded-pill bg-danger-subtle text-danger fw-normal';
+        }
+        const previewButton = document.getElementById('postGeneratedImage');
+        if (button.id === 'postGeneratedImage') {
+            document.getElementById('generatedImageStatus').textContent = data.is_public ? 'Posted' : 'Not Posted';
+        }
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+document.querySelectorAll('.toggle-image-status').forEach(function (button) {
+    button.addEventListener('click', function () {
+        toggleUserImage(button);
+    });
+});
+
+document.getElementById('postGeneratedImage').addEventListener('click', function () {
+    toggleUserImage(this);
+});
 </script>
 
 @endpush
