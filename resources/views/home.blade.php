@@ -139,7 +139,7 @@
                                     {{ $image->likes_count }}
                                 </span>
                             </button>
-                            <button type="button" class="ibtn" aria-label="Share"><i class="bi bi-share"></i></button>
+                            <button type="button" class="ibtn share-button" data-image-url="{{ asset('storage/'.$image->image_path) }}" data-share-url="{{ url('/') }}" aria-label="Share Image" title="Share Image"><i class="bi bi-share"></i></button>
                         </div>
 
                         <button type="button" class="ibtn rep" aria-label="Report"><i class="bi bi-flag"></i></button>
@@ -247,6 +247,50 @@
 
         }
 
+    });
+
+    // Share Image
+    document.addEventListener('click', async function (event) {
+        const button = event.target.closest('.share-button');
+        if (!button || button.disabled) return;
+        button.disabled = true;
+        try {
+            // Get the image from its URL
+            const response = await fetch(button.dataset.imageUrl);
+            if (!response.ok) {
+                throw new Error('Unable to load image.');
+            }
+
+            // Convert the image into a File object
+            const blob = await response.blob();
+            const imageFile = new File(
+                [blob],
+                'yummlog-image.webp',
+                { type: blob.type }
+            );
+
+            // Prepare sharing information
+            const shareData = {
+                files: [imageFile],
+                title: 'YummLog',
+                text: 'Check out this image on YummLog!',
+                url: button.dataset.shareUrl
+            };
+
+            // Check whether image sharing is supported
+            if (navigator.canShare && navigator.canShare({ files: [imageFile] })) {
+                await navigator.share(shareData);
+            } else {
+                alert('Image sharing is not supported in this browser or device.');
+            }
+        } catch (error) {
+            if (error.name !== 'AbortError') {
+                alert('Unable to share the image. Please try again.');
+                console.error(error);
+            }
+        } finally {
+            button.disabled = false;
+        }
     });
 </script>
 
