@@ -9,7 +9,12 @@
         {{-- Profile Card --}}
         <div class="card-yl p-4 mb-4">
             <div class="text-center mb-4">
-                <div class="mb-2"><i class="bi bi-person-circle text-violet-500" style="font-size: 65px;"></i></div>
+                {{-- Profile Image --}}
+                @if($user->profile_image)
+                    <img src="{{ asset('storage/'.$user->profile_image) }}" alt="Profile Photo" class="rounded-circle mb-2" style="width: 100px; height: 100px; object-fit:cover; border: 3px solid #8b5cf6; padding: 3px;">
+                @else
+                    <div class="mb-2"><i class="bi bi-person-circle text-violet-500" style="font-size: 65px;"></i></div>
+                @endif
                 <h4 class="mb-1">{{ auth()->user()->name }}</h4>
                 <span class="badge bg-primary-subtle text-primary fw-normal">
                     {{ auth()->user()->getRoleNames()->implode(', ') }}
@@ -61,6 +66,23 @@
                     </div>
                 </div>
             </div>
+        </div>
+
+        {{-- Upload Profile Photo --}}
+        <div class="card-yl p-4 mb-4">
+            <h5 class="mb-3"><i class="bi bi-camera me-2"></i>Profile Photo</h5>
+            <form action="{{ route('profile.photo.update') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                <div class="mb-3">
+                    <label for="profile_image" class="form-label">Choose Profile Photo</label>
+                    <input type="file" name="profile_image" id="profile_image" class="form-control" accept="image/jpeg,image/png,image/webp" required>
+                    <small class="text-muted">Allowed formats: JPG, JPEG, PNG and WEBP. Maximum size: 1 MB.</small>
+                    @error('profile_image')
+                        <div class="text-danger small mt-1">{{ $message }}</div>
+                    @enderror
+                </div>
+                <button type="submit" class="btn btn-yl"><i class="bi bi-upload me-1"></i>Upload Photo</button>
+            </form>
         </div>
 
         {{-- Update Profile Information --}}

@@ -17,6 +17,7 @@ Route::get('/', function () {
     $userId = Auth::id();
 
     $images = ImageGeneration::query()
+        ->with('user:id,name,profile_image')
         ->where('is_public', true)
         ->where('is_published', true)
         ->withCount('likes')
@@ -55,6 +56,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
 });
 
 Route::middleware(['auth'])->group(function () {
