@@ -52,9 +52,7 @@ Route::middleware(['auth', 'verified', 'role:Admin'])->group(function () {
     Route::get('/admin/dashboard', [AdminController::class, 'index'])->name('admin.dashboard');
     Route::get('/admin/users', [AdminController::class, 'users'])->name('admin.users');
     Route::get('/admin/images', [AdminController::class, 'images'])->name('admin.images');
-    Route::get('/admin/activities', function() {
-        return view('admin.activities');
-    })->name('admin.activities');
+    Route::get('/admin/activities', [AdminController::class, 'activities'])->name('admin.activities');
     Route::get('/admin/reported', function() {
         return view('admin.reported');
     })->name('admin.reported');
