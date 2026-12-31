@@ -21,6 +21,14 @@
         </div>
 
         <div class="mb-3">
+            <label for="display_name" class="form-label">Display Name</label>
+            <input id="display_name" name="display_name" type="text" class="form-control" value="{{ old('display_name', $user->display_name) }}" required autofocus autocomplete="display_name">
+            @error('display_name')
+                <div class="text-danger small mt-1">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="mb-3">
             <label for="email" class="form-label">Email</label>
             <input id="email" name="email" type="email" class="form-control" value="{{ old('email', $user->email) }}" required autocomplete="username">
             @error('email')
