@@ -16,9 +16,11 @@
                     <div class="mb-2"><i class="bi bi-person-circle text-violet-500" style="font-size: 65px;"></i></div>
                 @endif
                 <h4 class="mb-1">{{ auth()->user()->name }}</h4>
-                <span class="badge bg-primary-subtle text-primary fw-normal">
-                    {{ auth()->user()->getRoleNames()->implode(', ') }}
-                </span>
+                @if(auth()->user()->hasRole('Admin'))
+                    <span class="badge bg-violet-500 text-white fw-normal">
+                        {{ auth()->user()->getRoleNames()->implode(', ') }}
+                    </span>
+                @endif
             </div>
             <hr>
             <div class="row g-3">
@@ -49,8 +51,8 @@
                     <div class="d-flex align-items-center gap-3">
                         <i class="bi bi-shield-check fs-4"></i>
                         <div>
-                            <small class="text-muted">Role</small>
-                            <div>{{ auth()->user()->getRoleNames()->implode(', ') }}</div>
+                            <small class="text-muted">Display Name</small>
+                            <div>{{ auth()->user()->display_name }}</div>
                         </div>
                     </div>
                 </div>
