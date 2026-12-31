@@ -120,7 +120,7 @@
                         @else
                             <i class="bi bi-person-circle home-profile-icon"></i>
                         @endif
-                        <p class="mb-0"><strong>{{ $image->user->name }}</strong> @if ($image->caption) - {{ $image->caption }} @endif</p>
+                        <p class="mb-0"><strong>{{ $image->user->display_name }}</strong> @if ($image->caption) - {{ $image->caption }} @endif</p>
                     </div>
 
                     <!-- Like, Share and Report buttons -->

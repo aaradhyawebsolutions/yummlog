@@ -17,7 +17,7 @@ Route::get('/', function () {
     $userId = Auth::id();
 
     $images = ImageGeneration::query()
-        ->with('user:id,name,profile_image')
+        ->with('user:id,name,display_name,profile_image')
         ->where('is_public', true)
         ->where('is_published', true)
         ->withCount('likes')
@@ -27,7 +27,7 @@ Route::get('/', function () {
             }
         ])
         ->orderByDesc('id')
-        ->cursorPaginate(10);
+        ->cursorPaginate(20);
 
     return view('home', compact('images'));
 });

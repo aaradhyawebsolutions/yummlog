@@ -21,10 +21,9 @@ class ProfileUpdateRequest extends FormRequest
             'display_name' => [
                 'sometimes',
                 'required',
-                'string',
+                'alpha_num',
                 'min:2',
-                'max:255',
-                'regex:/^[a-zA-Z\s]+$/',
+                'max:50',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
             'email' => [
