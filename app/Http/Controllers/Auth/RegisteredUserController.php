@@ -41,7 +41,10 @@ class RegisteredUserController extends Controller
             'password' => [
                 'required',
                 'confirmed',
-                Password::defaults()
+                Password::min(8)
+                    ->mixedCase()
+                    ->numbers()
+                    ->symbols(),
             ],
             'display_name' => ['required', 'alpha_num', 'min:2', 'max:50', 'unique:'.User::class],
             'date_of_birth' => ['required', 'date', 'before_or_equal:-16 years'],
