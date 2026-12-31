@@ -41,9 +41,12 @@ class RegisteredUserController extends Controller
             'password' => [
                 'required',
                 'confirmed',
-                Password::defaults()
+                Password::min(8)
+                    ->mixedCase()
+                    ->numbers()
+                    ->symbols(),
             ],
-            'display_name' => ['required', 'string', 'min:2', 'max:255', 'regex:/^[a-zA-Z\s]+$/'],
+            'display_name' => ['required', 'alpha_num', 'min:2', 'max:50', 'unique:'.User::class],
             'date_of_birth' => ['required', 'date', 'before_or_equal:-16 years'],
             'gender' => ['required', 'in:Male,Female,Other'],
             'terms_accepted' => ['required', 'accepted'],            
@@ -52,6 +55,7 @@ class RegisteredUserController extends Controller
             'email.lowercase' => 'Please enter a valid email address.',
             'password.confirmed' => 'The password confirmation does not match.',
             'date_of_birth.before_or_equal' => 'You must be at least 16 years old to join yummlog.',
+            'display_name.alpha_num' => 'The display name may only contain letters and numbers.',
         ]);
 
         $user = User::create([
