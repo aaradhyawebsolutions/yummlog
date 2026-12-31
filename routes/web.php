@@ -81,7 +81,7 @@ Route::middleware(['auth'])->group(function () {
     // Route to handle image generation requests with throttling. One user can create only one image per day (1440 minutes).
     Route::post('/generate-image', [
         ImageController::class, 'generate'
-    ])->middleware('throttle:5,1440') 
+    ])->middleware('throttle:50,1440') 
       ->name('image.generate');
 
 });
