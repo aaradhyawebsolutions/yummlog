@@ -106,47 +106,9 @@
 <!-- YummLog Wall -->
 <section class="container py-5" id="wall">
     <h2 class="text-center mb-4">The YummLog Wall</h2>
-    <div class="row g-4">
-        @forelse ($images as $image)
-            <div class="col-sm-6 col-lg-4" id="post-{{ $image->id }}">
-                <article class="card-yl post">
-                    <!-- Image -->
-                    <img src="{{ asset('storage/'.$image->image_path) }}" alt="YummLog image" style="height: 300px; object-fit:contain;">
-
-                    <!-- Profile photo, Image caption and username -->
-                    <div class="d-flex align-items-center gap-2 px-3 pt-3">
-                        @if ($image->user->profile_image)
-                            <img src="{{ asset('storage/'.$image->user->profile_image) }}" alt="Profile Photo" class="home-profile-photo">
-                        @else
-                            <i class="bi bi-person-circle home-profile-icon"></i>
-                        @endif
-                        <p class="mb-0"><strong>{{ $image->user->display_name }}</strong> @if ($image->caption) - {{ $image->caption }} @endif</p>
-                    </div>
-
-                    <!-- Like, Share and Report buttons -->
-                    <div class="bar">
-                        <div>
-                            <button type="button" 
-                                class="ibtn like-button" 
-                                data-url="{{ route('images.like', $image) }}"
-                                data-liked="{{ $image->is_liked ? 1 : 0 }}"
-                                aria-label="Like"
-                                aria-pressed="{{ $image->is_liked ? 'true' : 'false' }}">
-
-                                <i class="like-icon bi {{ $image->is_liked ? 'bi-heart-fill text-danger' : 'bi-heart text-secondary' }}"></i>
-
-                                <span class="likes-count">
-                                    {{ $image->likes_count }}
-                                </span>
-                            </button>
-                            <button type="button" class="ibtn share-button" data-image-url="{{ asset('storage/'.$image->image_path) }}" data-share-url="{{ url('/') }}" aria-label="Share Image" title="Share Image"><i class="bi bi-share"></i></button>
-                        </div>
-
-                        <button type="button" class="ibtn rep" aria-label="Report"><i class="bi bi-flag"></i></button>
-                    </div>
-                </article>
-            </div>
-        @empty
+    <div class="row g-4" id="wall-images">
+        @include('partials.home-image-cards', ['images' => $images])
+        @if ($images->isEmpty())
             <div class="col-12 text-center">
                 <div class="panel p-4">
                     <i class="bi bi-chat-heart fs-1 text-violet-500"></i>
@@ -154,8 +116,15 @@
                     <p class="text-muted mb-0">Be the first to share your feelings!</p>
                 </div>
             </div>
-        @endforelse
+        @endif
     </div>
+    @if ($images->nextCursor())
+        <div id="wall-loader" class="text-center py-4" data-next-cursor="{{ $images->nextCursor()->encode() }}">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading more images...</span>
+            </div>
+        </div>
+    @endif
 </section>
 
 <!-- Features Section -->
@@ -168,6 +137,63 @@
 </section>
 
 <script>
+    const wallImages = document.getElementById('wall-images');
+    const wallLoader = document.getElementById('wall-loader');
+    let wallLoading = false;
+
+    async function loadMoreWallImages() {
+        if (wallLoading || !wallLoader) return;
+
+        const nextCursor = wallLoader.dataset.nextCursor;
+        if (!nextCursor) {
+            wallLoader.remove();
+            return;
+        }
+
+        wallLoading = true;
+
+        try {
+            const url = new URL('{{ route('images.load-more') }}', window.location.origin);
+            url.searchParams.set('cursor', nextCursor);
+
+            const response = await fetch(url, {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Unable to load more images');
+            }
+
+            const data = await response.json();
+            wallImages.insertAdjacentHTML('beforeend', data.html);
+
+            if (data.next_cursor) {
+                wallLoader.dataset.nextCursor = data.next_cursor;
+            } else {
+                wallLoader.remove();
+            }
+        } catch (error) {
+            console.error(error);
+        } finally {
+            wallLoading = false;
+        }
+    }
+
+    if (wallLoader && 'IntersectionObserver' in window) {
+        const wallObserver = new IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+                loadMoreWallImages();
+            }
+        }, { rootMargin: '300px' });
+
+        wallObserver.observe(wallLoader);
+    } else if (wallLoader) {
+        wallLoader.addEventListener('click', loadMoreWallImages);
+    }
+
     document.addEventListener('click', async function (event) {
 
         const button = event.target.closest('.like-button');

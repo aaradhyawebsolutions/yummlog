@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
@@ -12,8 +13,6 @@ use App\Http\Controllers\ImageLikeController;
 // Public page
 
 Route::get('/', function () {
-    // $images = ImageGeneration::with('user')->where('is_public', true)->latest()->get();
-    
     $userId = Auth::id();
 
     $images = ImageGeneration::query()
@@ -27,10 +26,32 @@ Route::get('/', function () {
             }
         ])
         ->orderByDesc('id')
-        ->cursorPaginate(20);
+        ->cursorPaginate(3);
 
     return view('home', compact('images'));
 });
+
+Route::get('/images/load-more', function (Request $request) {
+    $userId = Auth::id();
+
+    $images = ImageGeneration::query()
+        ->with('user:id,name,display_name,profile_image')
+        ->where('is_public', true)
+        ->where('is_published', true)
+        ->withCount('likes')
+        ->withExists([
+            'likes as is_liked' => function ($query) use ($userId) {
+                $query->where('users.id', $userId);
+            }
+        ])
+        ->orderByDesc('id')
+        ->cursorPaginate(3);
+
+    return response()->json([
+        'html' => view('partials.home-image-cards', compact('images'))->render(),
+        'next_cursor' => $images->nextCursor()?->encode(),
+    ]);
+})->name('images.load-more');
 
 // Terms and condition
 Route::view('/terms-and-conditions', 'terms-and-conditions')->name('terms');
