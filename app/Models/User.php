@@ -73,4 +73,7 @@ class User extends Authenticatable implements MustVerifyEmail
         )->withTimestamps();
     }
 
+    public function reports(): HasMany {
+        return $this->hasMany(Report::class);
+    }
 }

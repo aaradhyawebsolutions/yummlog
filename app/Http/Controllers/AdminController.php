@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ImageGeneration;
+use App\Models\Report;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -16,7 +17,9 @@ class AdminController extends Controller
 
         $totalImages = ImageGeneration::count();
 
-        return view('admin.dashboard', compact('totalUsers', 'totalImages'));
+        $totalReports = Report::count();
+
+        return view('admin.dashboard', compact('totalUsers', 'totalImages', 'totalReports'));
     }
 
     // Display Users
@@ -32,6 +35,12 @@ class AdminController extends Controller
     public function images() {
         $images = ImageGeneration::with('user')->latest()->get();
         return view('admin.images', compact('images'));
+    }
+
+    // Display reported images
+    public function reported() {
+        $reports = Report::with(['image.user', 'user'])->latest()->get();
+        return view('admin.reported', compact('reports'));
     }
 
     // Activate or Deactivate User

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ImageController;
 use App\Models\ImageGeneration;
 use App\Http\Controllers\ImageLikeController;
+use App\Http\Controllers\ReportController;
 
 // Public page
 
@@ -26,6 +27,11 @@ Route::get('/', function () {
                 $query->where('users.id', $userId);
             }
         ])
+        ->withExists([
+            'reports as is_reported' => function ($query) use ($userId) {
+                $query->where('user_id', $userId);
+            }
+        ])
         ->orderByDesc('id')
         ->cursorPaginate(20);
 
@@ -41,6 +47,7 @@ Route::view('/privacy-policy', 'privacy-policy')->name('privacy');
 Route::middleware(['auth', 'verified', 'role:User'])->group(function () {
     Route::get('/dashboard', [PostController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/images', [PostController::class, 'images'])->name('dashboard.images');
+    Route::post('/images/{image}/report', [ReportController::class, 'store'])->name('images.report');
 });
 
 Route::middleware(['auth', 'role:User'])->group(function () {
@@ -55,9 +62,7 @@ Route::middleware(['auth', 'verified', 'role:Admin'])->group(function () {
     Route::get('/admin/activities', function() {
         return view('admin.activities');
     })->name('admin.activities');
-    Route::get('/admin/reported', function() {
-        return view('admin.reported');
-    })->name('admin.reported');
+    Route::get('/admin/reported', [AdminController::class, 'reported'])->name('admin.reported');
 });
 
 Route::middleware(['auth', 'role:Admin'])->group(function () {

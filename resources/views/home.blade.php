@@ -106,6 +106,20 @@
 <!-- YummLog Wall -->
 <section class="container py-5" id="wall">
     <h2 class="text-center mb-4">The YummLog Wall</h2>
+    {{-- Success/Error Message --}}
+    @if (session('success'))
+        <div class="alert alert-success alert-dismissible fade show">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+    @if (session('error'))
+        <div class="alert alert-danger alert-dismissible fade show">
+            {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
     <div class="row g-4">
         @forelse ($images as $image)
             <div class="col-sm-6 col-lg-4" id="post-{{ $image->id }}">
@@ -142,10 +156,38 @@
                             <button type="button" class="ibtn share-button" data-image-url="{{ asset('storage/'.$image->image_path) }}" data-share-url="{{ url('/') }}" aria-label="Share Image" title="Share Image"><i class="bi bi-share"></i></button>
                         </div>
 
-                        <button type="button" class="ibtn rep" aria-label="Report"><i class="bi bi-flag"></i></button>
+                        @auth
+                            @if(auth()->user()->hasRole('User'))
+                                <button type="button" class="ibtn rep" style="{{ $image->is_reported ? 'color: #dc3545;' : '' }}" data-bs-toggle="modal" data-bs-target="#reportModal{{ $image->id }}" aria-label="Report Image" title="{{ $image->is_reported ? 'Reported' : 'Report Image' }}"><i class="bi bi-flag"></i></button>
+                            @endif
+                        @endauth
                     </div>
                 </article>
             </div>
+            <!-- Report Image Modal -->
+            @if(auth()->check() && auth()->user()->hasRole('User'))
+                <div class="modal fade" id="reportModal{{ $image->id }}" tabindex="-1" aria-labelledby="reportModalLabel{{ $image->id }}" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <form action="{{ route('images.report', $image) }}" method="post">
+                                @csrf
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="reportModalLabel{{ $image->id }}"><i class="bi bi-flag me-2 text-danger"></i>Report Image</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <label for="reason{{ $image->id }}" class="form-label">Please tell us why you are reporting this image. <span class="text-danger">*</span></label>
+                                    <input type="text" name="reason" id="reason{{ $image->id }}" class="form-control" minlength="2" maxlength="255" placeholder="Enter your reason..." required></input>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-yl">Submit Report</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            @endif
         @empty
             <div class="col-12 text-center">
                 <div class="panel p-4">

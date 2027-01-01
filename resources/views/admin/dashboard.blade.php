@@ -45,7 +45,7 @@
             <div class="col-6 col-lg-3">
                 <div class="card-yl admin-stat-card">
                     <i class="bi bi-flag"></i>
-                    <h2>0</h2>
+                    <h2>{{ $totalReports }}</h2>
                     <div>Reports</div>
                 </div>
             </div>

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ImageGeneration extends Model
 {
@@ -54,4 +55,7 @@ class ImageGeneration extends Model
         )->withTimestamps();
     }
     
+    public function reports(): HasMany {
+        return $this->hasMany(Report::class);
+    }
 }
