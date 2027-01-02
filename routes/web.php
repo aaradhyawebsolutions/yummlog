@@ -26,7 +26,7 @@ Route::get('/', function () {
             }
         ])
         ->orderByDesc('id')
-        ->cursorPaginate(3);
+        ->cursorPaginate(9);
 
     return view('home', compact('images'));
 });
