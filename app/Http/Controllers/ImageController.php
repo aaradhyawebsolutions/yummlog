@@ -19,6 +19,9 @@ class ImageController extends Controller
         OpenAIImageService $imageService
     ): JsonResponse {
 
+        $user = $request->user();
+        $countryCode = $request->header('CF-IPCountry'); // e.g., "IN", "US"
+
         $validated = $request->validate([
             'prompt' => 'required|string|min:10|max:500|regex:/^[\pL\pN\s\-\'\.,;]+$/u',
             'size' => 'required|in:1024x1024,1024x1536,1536x1024',
@@ -37,6 +40,9 @@ class ImageController extends Controller
                 $validated['size'],
                 $validated['quality'],
                 $validated['caption'] ?? '',
+                (string) ($user->gender ?? ''),
+                $user->date_of_birth?->format('Y-m-d') ?? '',
+                (string) ($countryCode ?? 'IN')
             );
 
             return response()->json([

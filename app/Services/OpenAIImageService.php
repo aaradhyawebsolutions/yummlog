@@ -14,7 +14,10 @@ class OpenAIImageService
         string $userPrompt,
         string $size = '1024x1024',
         string $quality = 'low',
-        string $caption = ''
+        string $caption = '',
+        string $userGender = '',
+        string $userDateOfBirth = '',
+        string $countryCode = ''
     ): array {
 
         $prompt = <<<PROMPT
@@ -22,6 +25,10 @@ class OpenAIImageService
                 {$userPrompt}
                 Instructions:
                 - anime-style, no text from prompt unless forced
+                - use age and gender to influence the character's appearance
+                - age: {$userDateOfBirth}
+                - gender: {$userGender}
+                - country: {$countryCode}
                 PROMPT;
 
         $response = Http::withToken(
@@ -69,7 +76,7 @@ class OpenAIImageService
         $saved = $disk->put($path, $image);
 
         $imageGeneration = ImageGeneration::create([
-            'prompt' => $userPrompt,
+            'prompt' => $prompt,
             'caption' => $caption,
             'size' => $size,
             'quality' => $quality,
